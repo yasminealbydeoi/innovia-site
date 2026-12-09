@@ -1,0 +1,24 @@
+<svg width="120" height="120" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b8a8ff"/>
+      <stop offset="55%" stop-color="#8b7cff"/>
+      <stop offset="100%" stop-color="#c4a77d"/>
+    </linearGradient>
+    <radialGradient id="sparkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8b7cff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#8b7cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b7cff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#c4a77d" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#1B1B27"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="url(#arcGrad)" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.55"/>
+  <circle cx="32" cy="18" r="11" fill="url(#sparkGlow)"/>
+  <circle cx="32" cy="18" r="5.2" fill="url(#sparkGrad)"/>
+  <circle cx="30.5" cy="16.5" r="1.6" fill="#ffffff" opacity="0.85"/>
+  <rect x="29" y="28" width="6" height="20" rx="3" fill="#ECECF3"/>
+  <rect x="29" y="28" width="6" height="7" rx="3" fill="url(#sparkGrad)" opacity="0.85"/>
+</svg>
