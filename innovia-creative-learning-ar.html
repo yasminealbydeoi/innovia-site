@@ -100,6 +100,19 @@
     .hero::before { animation: none; }
   }
   .hero-inner { position: relative; max-width: 820px; }
+  /* Cercles du logo animés (accueil) */
+  .hero::before { display: none; }
+  .hero-rings { position: absolute; pointer-events: none; z-index: 0; width: min(560px, 46vw); aspect-ratio: 1; inset-inline-end: -2%; top: 50%; transform: translateY(-62%); opacity: .55; }
+  .hero-rings svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .hero-rings .r { transform-box: fill-box; transform-origin: center; animation: ring-breathe 9s ease-in-out infinite; }
+  .hero-rings .r2 { animation-delay: -3s; } .hero-rings .r3 { animation-delay: -6s; }
+  .hero-rings .orbit { transform-box: view-box; transform-origin: 0 0; animation: ring-orbit 28s linear infinite; }
+  @keyframes ring-breathe { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: .55; } }
+  @keyframes ring-orbit { to { transform: rotate(360deg); } }
+  @media (max-width: 860px) { .hero-rings { width: 70vw; inset-inline-end: -20%; top: 4%; transform: none; opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .hero-rings .r, .hero-rings .orbit { animation: none; } }
+  .hero-inner { z-index: 1; }
+
   .eyebrow {
     display: inline-block; padding: 7px 16px;
     border: 1px solid var(--border); border-radius: 999px;
@@ -383,6 +396,13 @@
 </nav>
 
 <header class="hero">
+  <div class="hero-rings" aria-hidden="true"><svg viewBox="-60 -60 120 120">
+    <circle class="r r1" r="50" fill="none" stroke="#c4a77d" stroke-width=".6" opacity=".55"/>
+    <circle class="r r2" r="36" fill="none" stroke="#8b7cff" stroke-width=".7" opacity=".85"/>
+    <circle class="r r3" r="22" fill="none" stroke="#b8a8ff" stroke-width=".8"/>
+    <circle r="8.5" fill="#8b7cff" opacity=".9"/>
+    <g class="orbit"><circle cx="36" cy="0" r="4" fill="#c4a77d"/></g>
+  </svg></div>
   <div class="container hero-inner">
     <span class="eyebrow">استوديو للتصميم التعليمي · باريس</span>
     <h1>تدريبات <em>تُلهِم، تُحدِث الأثر، وتدوم.</em></h1>
