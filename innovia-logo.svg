@@ -1,49 +1,12 @@
-<svg width="280" height="72" viewBox="0 0 280 72" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#b8a8ff"/>
-      <stop offset="55%" stop-color="#8b7cff"/>
-      <stop offset="100%" stop-color="#c4a77d"/>
-    </linearGradient>
-    <radialGradient id="sparkGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#8b7cff" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#8b7cff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8b7cff" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#c4a77d" stop-opacity="0.6"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Mark: rounded dark square -->
-  <rect x="4" y="8" width="56" height="56" rx="16" fill="#1B1B27"/>
-
-  <!-- Subtle inner ring (orbit — learning path) -->
-  <circle cx="32" cy="36" r="18" fill="none" stroke="url(#arcGrad)" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.55"/>
-
-  <!-- Glow behind spark dot -->
-  <circle cx="32" cy="22" r="11" fill="url(#sparkGlow)"/>
-
-  <!-- Spark dot (the "i" dot = innovation) -->
-  <circle cx="32" cy="22" r="5.2" fill="url(#sparkGrad)"/>
-  <circle cx="30.5" cy="20.5" r="1.6" fill="#ffffff" opacity="0.85"/>
-
-  <!-- Stem of the "i" (two stacked rounded bars — layers of learning) -->
-  <rect x="29" y="32" width="6" height="20" rx="3" fill="#ECECF3"/>
-  <rect x="29" y="32" width="6" height="7" rx="3" fill="url(#sparkGrad)" opacity="0.85"/>
-
-  <!-- Wordmark -->
-  <text x="76" y="40"
-        font-family="'Raleway', 'Helvetica Neue', Arial, sans-serif"
-        font-weight="700"
-        font-size="24"
-        fill="#1B1B27"
-        letter-spacing="-0.3">Innovia</text>
-
-  <text x="76" y="56"
-        font-family="'Raleway', 'Helvetica Neue', Arial, sans-serif"
-        font-weight="500"
-        font-size="9"
-        fill="#6b6b7a"
-        letter-spacing="3.2">CREATIVE  LEARNING</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="72" viewBox="0 0 280 72">
+  
+  <g transform="translate(32,36)">
+    <circle r="24" fill="none" stroke="#c4a77d" stroke-width="1.2" opacity="0.55"></circle>
+    <circle r="17" fill="none" stroke="#8b7cff" stroke-width="1.4" opacity="0.85"></circle>
+    <circle r="10" fill="none" stroke="#b8a8ff" stroke-width="1.6"></circle>
+    <circle r="4.2" fill="#8b7cff"></circle>
+    <circle cx="17" cy="0" r="2.4" fill="#c4a77d"></circle>
+  </g>
+  <text x="76" y="40" font-family="&#39;Space Grotesk&#39;,&#39;Helvetica Neue&#39;,Arial,sans-serif" font-weight="500" font-size="26" fill="#1B1B27" letter-spacing="-0.2">innovia</text>
+  <text x="78" y="56" font-family="&#39;Inter&#39;,&#39;Helvetica Neue&#39;,Arial,sans-serif" font-weight="500" font-size="9" fill="#6b6b7a" letter-spacing="3.2">CREATIVE  LEARNING</text>
 </svg>
