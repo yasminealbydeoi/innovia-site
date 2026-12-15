@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des Master Data SAP — Data Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--t:#35D6D0;--b:#1B4DB8;--n:#0C2457;--ink:#132036;--ok:#16A36D;--ko:#E0524A;--y:#FFC83D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050d1f;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+.player{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:linear-gradient(120deg,var(--t),var(--b) 70%);container-type:inline-size}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s}
+.slide.on{opacity:1;visibility:visible}
+.grad{background:linear-gradient(120deg,var(--t),var(--b) 70%)}
+.soft{background:linear-gradient(160deg,#eaf9fb,#dfe9fb)}
+h1,h2,.kick,.btn,.big{font-family:Oswald,sans-serif;text-transform:uppercase}
+h1{font-size:5cqw;font-weight:700;line-height:1;color:#fff}
+h1 em{font-style:normal;color:var(--n)}
+h2{font-size:3cqw;font-weight:700;color:var(--n);line-height:1.05;margin-bottom:1.2cqw}
+h2 em{font-style:normal;color:var(--b)}
+h3{font-size:1.5cqw;font-weight:700;color:var(--n)}
+p,li{font-size:1.35cqw;line-height:1.5}
+.kick{font-size:1.1cqw;letter-spacing:.14em;color:var(--b);margin-bottom:.4cqw;font-weight:600}
+.panel{background:#fff;border-radius:1.2cqw;box-shadow:0 1cqw 3cqw rgba(12,36,87,.18);padding:2cqw 2.4cqw}
+.c{position:absolute;z-index:2}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{background:var(--n);color:#fff;font-weight:600;font-size:1.35cqw;letter-spacing:.06em;padding:.8cqw 2cqw;border-radius:3cqw;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:var(--b)}
+.btn:disabled{background:#a9b5c8;cursor:not-allowed;transform:none}
+.btn.light{background:#fff;color:var(--n)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.nav{position:absolute;right:2.6cqw;bottom:2.4cqw;z-index:6}
+.top{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:1.2cqw;padding:1cqw 1.6cqw;font-family:Oswald;text-transform:uppercase;letter-spacing:.08em;font-size:1cqw;color:#fff;pointer-events:none;background:linear-gradient(rgba(5,13,31,.35),transparent)}
+.top .bar{flex:1;height:.3cqw;background:rgba(255,255,255,.3);border-radius:1cqw;overflow:hidden}
+.top .bar i{display:block;height:100%;width:0;background:var(--y);transition:width .5s}
+.fb{margin-top:1.2cqw;padding:1cqw 1.3cqw;border-radius:.8cqw;font-size:1.25cqw;line-height:1.45;display:none}
+.fb.on{display:block;animation:pop .3s}
+.fb.ok{background:#e5f7ef;border-left:.45cqw solid var(--ok)}.fb.ko{background:#fdecea;border-left:.45cqw solid var(--ko)}
+@keyframes pop{from{opacity:0;transform:translateY(.6cqw)}}
+.tabs{display:flex;gap:.7cqw;flex-wrap:wrap;margin-bottom:1.2cqw}
+.tab{background:#eef3fb;color:var(--n);font-weight:700;font-size:1.2cqw;padding:.65cqw 1.3cqw;border-radius:3cqw;border:2px solid transparent}
+.tab.on{background:var(--n);color:#fff}
+.tab.seen:not(.on){border-color:var(--t)}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+/* cover */
+#s0 .c{left:6cqw;top:50%;transform:translateY(-50%);width:50cqw}
+#s0 .tag{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:1.05cqw;font-weight:600;padding:.45cqw 1.1cqw;border-radius:3cqw;margin-bottom:1.6cqw}
+#s0 p{color:#eaf6ff;font-size:1.55cqw;margin:1.6cqw 0 2.4cqw}
+#s0 .art{position:absolute;right:2cqw;bottom:8cqw;width:46cqw;filter:drop-shadow(0 2cqw 3cqw rgba(0,0,0,.25))}
+/* sommaire */
+#s2 .c{left:6cqw;right:6cqw;top:11cqw}
+#s2 h2{color:#fff}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8cqw;margin-top:1.6cqw}
+.ch{background:#fff;border-radius:1.2cqw;padding:2cqw;min-height:15cqw}
+.ch b{font-family:Oswald;font-size:4.4cqw;color:var(--t);line-height:1}
+.ch p{font-size:1.2cqw;color:#45556d;margin-top:.5cqw}
+/* structure */
+.nest{position:absolute;right:4cqw;top:9cqw;width:38cqw;height:38cqw}
+.lvl{position:absolute;border-radius:1.4cqw;border:2px solid rgba(255,255,255,.6);display:flex;align-items:flex-start;justify-content:center;padding-top:.8cqw;font-family:Oswald;text-transform:uppercase;color:#fff;font-size:1.3cqw;letter-spacing:.08em;transition:all .3s;background:rgba(255,255,255,.08)}
+.lvl.on{background:rgba(255,200,61,.9);color:var(--n);border-color:var(--y);box-shadow:0 0 0 .5cqw rgba(255,200,61,.3)}
+.split{left:4cqw;top:9cqw;width:50cqw}
+/* magasin */
+.steps{display:flex;align-items:center;gap:.8cqw;margin-bottom:1.4cqw}
+.steps button{flex:1;background:#eef3fb;border-radius:.9cqw;padding:1cqw .8cqw;font-weight:700;font-size:1.15cqw;color:var(--n);text-align:center;border:2px solid transparent}
+.steps button.on{background:var(--n);color:#fff}
+.steps span{font-size:1.6cqw;color:var(--b)}
+.chips{display:flex;gap:.8cqw;flex-wrap:wrap;margin-top:1cqw}
+.chips div{background:#eaf9fb;border:2px solid var(--t);border-radius:.7cqw;padding:.6cqw 1cqw;font-weight:600;font-size:1.15cqw;color:var(--n)}
+/* quiz */
+.opts{display:grid;gap:.8cqw;margin-top:1.2cqw}
+.opt{display:flex;align-items:center;gap:1cqw;text-align:left;background:#fff;border:2px solid #d8e2f1;border-radius:.8cqw;padding:.9cqw 1.2cqw;font-size:1.3cqw;color:var(--ink);transition:border-color .15s}
+.opt:hover{border-color:var(--t)}
+.opt i{flex:none;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--n);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:1.05cqw;font-family:Oswald}
+.opt.good{border-color:var(--ok);background:#e5f7ef}.opt.bad{border-color:var(--ko);background:#fdecea}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}
+.card{perspective:120cqw;height:24cqw;cursor:pointer}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:1.2cqw;padding:1.8cqw;display:flex;flex-direction:column;justify-content:center}
+.card .f{background:linear-gradient(140deg,var(--t),var(--b));color:#fff}
+.card .f b{font-family:Oswald;font-size:4cqw;line-height:1;opacity:.5}
+.card .f h3{color:#fff;font-size:2cqw;font-family:Oswald;text-transform:uppercase;margin-top:.6cqw}
+.card .f small{font-size:1cqw;opacity:.85;margin-top:.8cqw}
+.card .b{background:#fff;transform:rotateY(180deg)}
+.card .b p{font-size:1.25cqw}
+.card .b ul{margin-top:.8cqw;padding-left:1.4cqw}
+.card .b li{font-size:1.2cqw}
+.code{display:inline-block;background:var(--n);color:var(--y);font-family:Oswald;padding:.1cqw .7cqw;border-radius:.4cqw;font-size:1.1cqw;letter-spacing:.06em}
+/* types */
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:.9cqw}
+.type{background:#f4f8fd;border-radius:.9cqw;padding:1cqw 1.2cqw;animation:pop .35s both}
+.type .code{font-size:1.4cqw}
+.type p{font-size:1.15cqw;margin-top:.4cqw;color:#34465f}
+/* objets */
+#objT img{max-width:100%;border-radius:.8cqw;margin-top:1cqw;max-height:16cqw}
+/* matching */
+.dd{display:grid;grid-template-columns:12cqw 1fr;gap:2cqw;margin-top:1.2cqw}
+.pool{display:grid;gap:1cqw;align-content:start}
+.chip{background:var(--n);color:var(--y);font-family:Oswald;font-size:2.2cqw;letter-spacing:.06em;text-align:center;padding:.8cqw;border-radius:.9cqw;cursor:grab;touch-action:none;user-select:none}
+.chip.picked{outline:3px solid var(--y)}
+.chip.drag{position:fixed;z-index:99;pointer-events:none;opacity:.9}
+.chip.placed{cursor:default;font-size:1.3cqw;padding:.3cqw .9cqw;align-self:flex-start}
+.defs{display:grid;grid-template-columns:1fr 1fr;gap:1cqw}
+.def{background:#fff;border:2px dashed #b9c8de;border-radius:.9cqw;padding:1.1cqw 1.3cqw;font-size:1.25cqw;line-height:1.4;min-height:9cqw;display:flex;flex-direction:column;justify-content:space-between;gap:.6cqw}
+.def.hover{border-color:var(--t)}
+.def.good{border:2px solid var(--ok);background:#f2fbf7}.def.bad{border-color:var(--ko);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.legend{font-size:1.05cqw;color:#45556d;margin-top:.6cqw}
+.credit{position:absolute;right:1.4cqw;bottom:.7cqw;font-size:.8cqw;color:rgba(255,255,255,.75);z-index:30;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="player">
+<div class="top"><span id="chap">Master Data SAP</span><div class="bar"><i id="prog"></i></div><span id="num"></span></div>
+
+<!-- 0 -->
+<section class="slide on grad" id="s0">
+  <img class="art" src="media/camion.png" alt="">
+  <div class="c">
+    <span class="tag">E-learning · Formation métier SAP · ≈ 15 min</span>
+    <h1>Gestion des<br><em>Master Data</em> SAP</h1>
+    <p>Pour les Data Managers : comprendre l'organisation SAP, la fiche article et les objets de données qui pilotent la production.</p>
+    <button class="btn light" data-go="1">Commencer ▸</button>
+  </div>
+</section>
+
+<!-- 1 video -->
+<section class="slide" id="s1" style="background:#000">
+  <video class="vid" id="v1" src="media/intro-master-data.mp4" controls playsinline preload="metadata"></video>
+  <div class="nav"><button class="btn light" data-go="2">Passer ▸</button></div>
+</section>
+
+<!-- 2 sommaire -->
+<section class="slide grad" id="s2">
+  <div class="c"><div class="kick" style="color:#fff">Sommaire</div><h2>3 étapes pour maîtriser les Master Data</h2>
+    <div class="chs">
+      <div class="ch"><b>01</b><h3>Le processus de production avec SAP</h3><p>Structure organisationnelle, magasins et chaîne de production.</p></div>
+      <div class="ch"><b>02</b><h3>La fiche article</h3><p>Rôle de la fiche, catégories et types d'articles.</p></div>
+      <div class="ch"><b>03</b><h3>Les autres objets de données</h3><p>Liste d'inclusion, dérivation, condition record, control cycle.</p></div>
+    </div></div>
+  <div class="nav"><button class="btn light" data-go="3">Chapitre 1 ▸</button></div>
+</section>
+
+<!-- 3 structure -->
+<section class="slide grad" id="s3">
+  <div class="c panel split">
+    <div class="kick">Chapitre 1 · Material Management</div><h2>La structure <em>organisationnelle</em></h2>
+    <p style="margin-bottom:1cqw">Sélectionnez chaque niveau, du plus large au plus précis.</p>
+    <div class="tabs" id="orgTabs"></div>
+    <div id="orgT" style="min-height:11cqw"></div>
+  </div>
+  <div class="nest" id="nest"></div>
+  <div class="nav"><button class="btn light" id="orgN" data-go="4" disabled>Continuer ▸</button></div>
+</section>
+
+<!-- 4 magasin -->
+<section class="slide soft" id="s4">
+  <img src="media/magasin.jpg" alt="" style="position:absolute;right:0;top:0;height:100%;width:46%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 30%)">
+  <div class="c panel split" style="width:56cqw">
+    <div class="kick">Chapitre 1 · Warehouse Management</div><h2>Le magasin <em>dans SAP</em></h2>
+    <div class="steps"><button class="on" data-m="0">Type de magasin</button><span>›</span><button data-m="1">Aire de stockage</button><span>›</span><button data-m="2">Emplacement</button></div>
+    <div id="magT"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="5">Continuer ▸</button></div>
+</section>
+
+<!-- 5 video chaine -->
+<section class="slide" id="s5" style="background:#000">
+  <video class="vid" id="v2" src="media/chaine-production.mp4" controls playsinline preload="metadata"></video>
+  <div class="nav"><button class="btn light" data-go="6">Passer ▸</button></div>
+</section>
+
+<!-- 6 quiz fiche article -->
+<section class="slide soft" id="s6">
+  <img src="media/data.png" alt="" style="position:absolute;right:3cqw;bottom:6cqw;width:34cqw">
+  <div class="c panel" style="left:4cqw;top:8cqw;width:56cqw">
+    <div class="kick">Chapitre 2 · La fiche article</div><h2>Selon vous, quelle est la fonction d'une <em>fiche article</em> ?</h2>
+    <div class="opts" id="fa"></div><div class="fb" id="faF"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="7" id="faN" disabled>Continuer ▸</button></div>
+</section>
+
+<!-- 7 categories -->
+<section class="slide soft" id="s7">
+  <div class="c" style="left:4cqw;right:4cqw;top:7.5cqw">
+    <div class="kick">Chapitre 2 · La fiche article</div><h2>Les catégories d'articles gérés <em>en production</em></h2>
+    <p style="margin-bottom:1.4cqw">Cliquez sur chaque carte pour la retourner.</p>
+    <div class="cards">
+      <div class="card" tabindex="0"><div class="in"><div class="f"><b>01</b><h3>Articles transverses</h3><small>Cliquer pour retourner</small></div>
+        <div class="b"><h3>Articles transverses</h3><p style="margin-top:.6cqw">Utilisés par plusieurs processus, par exemple les <b>consommables</b>.</p><ul><li>Articles achetés</li></ul></div></div></div>
+      <div class="card" tabindex="0"><div class="in"><div class="f"><b>02</b><h3>Articles sous-traités</h3><small>Cliquer pour retourner</small></div>
+        <div class="b"><h3>Articles sous-traités</h3><p style="margin-top:.6cqw">Fabriqués par un prestataire externe.</p><ul><li>Nomenclature</li><li>Version de fabrication <span class="code">ST01</span></li></ul></div></div></div>
+      <div class="card" tabindex="0"><div class="in"><div class="f"><b>03</b><h3>Articles fabriqués</h3><small>Cliquer pour retourner</small></div>
+        <div class="b"><h3>Articles fabriqués</h3><p style="margin-top:.6cqw">Produits sur site.</p><ul><li>Nomenclature</li><li>Recette</li><li>Version de fabrication <span class="code">VF01</span></li></ul></div></div></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn" data-go="8">Continuer ▸</button></div>
+</section>
+
+<!-- 8 types -->
+<section class="slide soft" id="s8">
+  <div class="c panel" style="left:4cqw;right:4cqw;top:7cqw">
+    <div class="kick">Chapitre 2 · Type d'article</div><h2>Le type d'article détermine <em>les processus autorisés</em></h2>
+    <p style="margin-bottom:1.2cqw">SAP propose une cinquantaine de types d'articles. Seuls quelques-uns sont utilisés, répartis en 2 groupes.</p>
+    <div class="tabs"><button class="tab on" data-g="0">Groupe 1 · Articles gérés en production</button><button class="tab" data-g="1">Groupe 2 · Autres produits</button></div>
+    <div class="types" id="types"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="9">Chapitre 3 ▸</button></div>
+</section>
+
+<!-- 9 objets -->
+<section class="slide soft" id="s9">
+  <div class="c panel" style="left:4cqw;top:7cqw;width:62cqw">
+    <div class="kick">Chapitre 3 · Autres objets de données</div><h2>4 objets à connaître</h2>
+    <div class="tabs" id="objTabs"></div>
+    <div id="objT" style="min-height:20cqw"></div>
+  </div>
+  <img src="media/racks.png" alt="" style="position:absolute;right:2cqw;bottom:6cqw;width:30cqw">
+  <div class="nav"><button class="btn" id="objN" data-go="10" disabled>Je teste mes connaissances ▸</button></div>
+</section>
+
+<!-- 10 matching -->
+<section class="slide soft" id="s10">
+  <div class="c" style="left:4cqw;right:4cqw;top:7cqw">
+    <div class="kick">Quiz final</div><h2>Associez chaque objet de données <em>à son rôle</em></h2>
+    <p>Glissez un sigle sur sa définition, ou cliquez sur le sigle puis sur la définition.</p>
+    <p class="legend">LI : liste d'inclusion · DS : dérivation sender/receiver · CR : condition record · CC : control cycle</p>
+    <div class="dd"><div class="pool" id="pool"></div><div class="defs" id="defs"></div></div>
+    <div class="fb" id="ddF" style="max-width:70cqw"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="11" id="ddN" disabled>Terminer ▸</button></div>
+</section>
+
+<!-- 11 end -->
+<section class="slide grad" id="s11">
+  <img src="media/entrepots.png" alt="" style="position:absolute;right:3cqw;bottom:5cqw;width:40cqw">
+  <div class="c" style="left:6cqw;top:50%;transform:translateY(-50%);width:50cqw">
+    <h1>Félicitations&nbsp;!</h1>
+    <p style="color:#eaf6ff;font-size:1.6cqw;margin:1.6cqw 0 2.4cqw">Vous connaissez maintenant la structure SAP, la fiche article et les principaux objets de données. Prochaine étape : le traitement des Master Data via le workflow Ennov.</p>
+    <button class="btn light" data-go="0">↺ Recommencer</button>
+  </div>
+</section>
+<div class="credit">Version vitrine · Conception &amp; réalisation : Innovia Creative Learning</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CH=["","Introduction","Sommaire","1 · Production SAP","1 · Production SAP","1 · Production SAP","2 · Fiche article","2 · Fiche article","2 · Fiche article","3 · Objets de données","Quiz","Fin"];
+function go(n){$$('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
+  $('#prog').style.width=(n/11*100)+'%';$('#num').textContent=n?`${n} / 11`:'';$('#chap').textContent='Master Data SAP'+(CH[n]?' · '+CH[n]:'');
+  [['#v1',1],['#v2',5]].forEach(([v,k])=>{const el=$(v);if(n===k){el.currentTime=0;el.play().catch(()=>{})}else el.pause()});}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+$('#v1').onended=()=>go(2);$('#v2').onended=()=>go(6);
+
+/* structure */
+const ORG=[["Mandant","Environnement de travail","Chaque mandant correspond à un environnement : production, développement, formation, test et validation."],
+ ["Société","Entité légale","Elle porte le pays, la devise, le calendrier comptable, le plan de comptes et les données de base : articles, clients, fournisseurs, comptes."],
+ ["Division","Entité logistique autonome","Une « institution ou un département » qui gère la valorisation des stocks, la planification, l'achat, la production, le stockage, la vente et la qualité."],
+ ["Magasin","Lieu de stockage","Il porte les inventaires physiques et les mouvements de stock, au départ ou vers un magasin."]];
+$('#nest').innerHTML=ORG.map((o,i)=>`<div class="lvl" style="inset:${i*4.6}cqw">${o[0]}</div>`).join('');
+$('#orgTabs').innerHTML=ORG.map((o,i)=>`<button class="tab" data-i="${i}">${i+1}. ${o[0]}</button>`).join('');
+const orgSeen=new Set();
+function org(i){$$('#orgTabs .tab').forEach((t,j)=>t.classList.toggle('on',j===i));$$('#orgTabs .tab')[i].classList.add('seen');$$('.lvl').forEach((l,j)=>l.classList.toggle('on',j===i));
+  $('#orgT').innerHTML=`<h3>${ORG[i][0]} · <span style="color:var(--b)">${ORG[i][1]}</span></h3><p style="margin-top:.5cqw">${ORG[i][2]}</p>`;orgSeen.add(i);if(orgSeen.size===4)$('#orgN').disabled=false}
+$$('#orgTabs .tab').forEach(t=>t.onclick=()=>org(+t.dataset.i));org(0);
+
+/* magasin */
+const MAG=[["Le type de magasin définit le mode de stockage.",["Type 001 · stockage en racks","Type 002 · stockage de masse"]],
+ ["L'aire de stockage regroupe des emplacements qui ont les mêmes caractéristiques.",["Aire · produits lourds","Aire · produits légers"]],
+ ["L'emplacement est l'adresse précise où se trouve le stock.",["Exemple : emplacement 1B01"]]];
+function mag(i){$$('.steps button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#magT').innerHTML=`<p>${MAG[i][0]}</p><div class="chips">${MAG[i][1].map(x=>`<div>${x}</div>`).join('')}</div>`}
+$$('.steps button').forEach(b=>b.onclick=()=>mag(+b.dataset.m));mag(0);
+
+/* quiz fiche article */
+const FA=[["Elle est utilisée uniquement pour le stockage des données.","La fiche article a un rôle plus large que le simple stockage des données."],
+ ["Elle centralise les informations de chaque fonction de l'entreprise.",""],
+ ["Elle génère automatiquement les commandes fournisseurs.","Ce n'est pas son rôle direct : la génération des commandes est gérée par d'autres processus."],
+ ["Elle recueille des données sans assurer leur cohérence.","Au contraire, elle recueille les données en garantissant leur cohérence dans SAP."]];
+$('#fa').innerHTML=FA.map((o,i)=>`<button class="opt" data-i="${i}"><i>${'ABCD'[i]}</i>${o[0]}</button>`).join('');
+$$('#fa .opt').forEach(o=>o.onclick=()=>{const i=+o.dataset.i,ok=i===1;$$('#fa .opt').forEach((x,j)=>{x.disabled=true;if(j===1)x.classList.add('good');else if(j===i)x.classList.add('bad')});
+  const f=$('#faF');f.className='fb on '+(ok?'ok':'ko');
+  f.innerHTML=ok?"<b>C'est correct.</b> La fiche article centralise les informations de chaque fonction (production, logistique, qualité, ventes, finance) et garantit leur cohérence dans SAP."
+   :`<b>Ce n'est pas correct.</b> ${FA[i][1]} La bonne réponse : elle centralise les informations de chaque fonction de l'entreprise.`;$('#faN').disabled=false});
+
+/* flip */
+$$('.card').forEach(c=>{const t=()=>c.classList.toggle('flip');c.onclick=t;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+
+/* types */
+const TY=[[["ZROH","Matière première allergénique"],["ROH","Matière première non allergénique"],["HALB","Produits intermédiaires (vrac)"],["FERT","Produits finis"],["VERP","Emballages (cartons, palettes)"],["NLAG","Articles non gérés en stock (eau, éléments promotionnels)"]],
+ [["HAWA","Produits commercialisables"],["UNBW","Articles non valorisés (échantillons)"],["DIEN","Produits de services"]]];
+function ty(g){$$('[data-g]').forEach(t=>t.classList.toggle('on',+t.dataset.g===g));$('#types').innerHTML=TY[g].map((t,i)=>`<div class="type" style="animation-delay:${i*.07}s"><span class="code">${t[0]}</span><p>${t[1]}</p></div>`).join('')}
+$$('[data-g]').forEach(t=>t.onclick=()=>ty(+t.dataset.g));ty(0);
+
+/* objets */
+const OBJ=[["Liste d'inclusion / exclusion","LI","<p>Un dispositif qui restreint les choix d'achat d'un client.</p><p style='margin-top:.6cqw'>Elle définit quels articles sont autorisés pour une organisation commerciale et un canal de distribution. Elle est créée en environnement de production, sauf besoin de test spécifique.</p>"],
+ ["Dérivation sender / receiver","DS","<p>La dérivation de lot transfère automatiquement une caractéristique d'un composant vers le produit fini.</p><img src='media/derivation.jpg' alt='Le lot de lait transmet sa date de péremption au lot de gâteau'>"],
+ ["Condition record","CR","<p>Il définit la stratégie de recherche et d'attribution des lots, selon des règles prédéfinies.</p><p style='margin-top:.6cqw'>Exemple : tri par FEFO (<i>first expired, first out</i>) ou par durée de péremption restante.</p>"],
+ ["Control cycle","CC","<p>Il indique dans quel emplacement les composants doivent être prélevés pour la production.</p><p style='margin-top:.6cqw'>Périmètre : matières premières, articles consommables et produits semi-finis. Il fait le lien entre le stockage (WM), la production et la consommation.</p>"]];
+$('#objTabs').innerHTML=OBJ.map((o,i)=>`<button class="tab" data-i="${i}">${o[1]} · ${o[0]}</button>`).join('');
+const objSeen=new Set();
+function obj(i){$$('#objTabs .tab').forEach((t,j)=>t.classList.toggle('on',j===i));$$('#objTabs .tab')[i].classList.add('seen');$('#objT').innerHTML=`<h3>${OBJ[i][0]}</h3><div style="margin-top:.6cqw">${OBJ[i][2]}</div>`;objSeen.add(i);if(objSeen.size===4)$('#objN').disabled=false}
+$$('#objTabs .tab').forEach(t=>t.onclick=()=>obj(+t.dataset.i));obj(0);
+
+/* matching */
+const DEF=[["li","Détermine quels articles un client est autorisé, ou non, à acheter."],["cr","Définit la stratégie pour rechercher et attribuer un lot lors d'un ordre de fabrication (ex. : FEFO)."],
+ ["ds","Transfère automatiquement une caractéristique d'un composant vers le produit fini."],["cc","Indique dans quel emplacement les composants doivent être prélevés pour la production."]];
+$('#pool').innerHTML=['li','ds','cr','cc'].map(k=>`<div class="chip" data-k="${k}" tabindex="0">${k.toUpperCase()}</div>`).join('');
+$('#defs').innerHTML=DEF.map(d=>`<div class="def" data-k="${d[0]}"><span>${d[1]}</span></div>`).join('');
+let picked=null,placed=0,errors=0;
+function drop(ch,d){if(!d||d.classList.contains('good'))return;
+  if(ch.dataset.k===d.dataset.k){d.classList.remove('bad');d.classList.add('good');ch.classList.remove('picked');ch.classList.add('placed');d.appendChild(ch);placed++;
+    if(placed===4){const f=$('#ddF');f.className='fb on ok';f.textContent=errors?`Bravo, tout est associé (avec ${errors} erreur${errors>1?'s':''} en chemin).`:'Parfait ! Les 4 objets sont associés du premier coup.';$('#ddN').disabled=false}}
+  else{errors++;d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad')}picked=null}
+$$('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{if(ch.classList.contains('placed'))return;$$('.chip').forEach(c=>c.classList.remove('picked'));picked=ch;ch.classList.add('picked')});
+  ch.addEventListener('pointerdown',e=>{if(ch.classList.contains('placed'))return;const r=ch.getBoundingClientRect(),g=ch.cloneNode(true);g.classList.add('drag');g.style.width=r.width+'px';
+    const ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=false,over=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<6)return;if(!moved){moved=true;document.body.appendChild(g);ch.style.opacity=.3}
+      g.style.left=ev.clientX-ox+'px';g.style.top=ev.clientY-oy+'px';const el=document.elementFromPoint(ev.clientX,ev.clientY),d=el&&el.closest('.def');
+      if(over&&over!==d)over.classList.remove('hover');if(d){d.classList.add('hover');over=d}};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!moved)return;g.remove();ch.style.opacity='';if(over)over.classList.remove('hover');drop(ch,over)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)})});
+$$('.def').forEach(d=>d.addEventListener('click',()=>{if(picked)drop(picked,d)}));
+</script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacovigilance Training for LCPPV</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2540;--blue:#1E5AA8;--cyan:#2BB6D9;--violet:#7B6CF6;--ink:#0F1E2E;--ok:#1FA971;--ko:#E0524A;--glass:rgba(255,255,255,.9)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06121f;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+.player{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#000;container-type:inline-size}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s}
+.slide.on{opacity:1;visibility:visible}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,38,.82),rgba(6,20,38,.35) 60%,rgba(6,20,38,.15))}
+.shade.light:after{background:rgba(235,244,252,.72)}
+.c{position:absolute;z-index:2}
+h1,h2,h3,.btn,.kick{font-family:Montserrat,sans-serif}
+h1{font-size:4cqw;font-weight:800;line-height:1.1}
+h2{font-size:2.5cqw;font-weight:800;color:var(--navy);line-height:1.15;margin-bottom:1.2cqw}
+h3{font-size:1.45cqw;font-weight:700;color:var(--navy)}
+p,li{font-size:1.4cqw;line-height:1.5}
+.kick{font-size:1cqw;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:.6cqw}
+.panel{background:var(--glass);backdrop-filter:blur(8px);border-radius:1.2cqw;box-shadow:0 1cqw 3cqw rgba(0,20,50,.25);padding:2.2cqw 2.6cqw}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;font-weight:700;font-size:1.3cqw;padding:.85cqw 2cqw;border-radius:3cqw;box-shadow:0 .4cqw 1cqw rgba(30,90,168,.35);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:disabled{background:#aab6c4;box-shadow:none;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--blue);box-shadow:none;border:2px solid #d4e0ee}
+button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
+.nav{position:absolute;right:2.6cqw;bottom:2.4cqw;z-index:6;display:flex;gap:1cqw}
+.back{position:absolute;left:2.6cqw;bottom:2.4cqw;z-index:6}
+.top{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:1.2cqw;padding:1cqw 1.6cqw;background:linear-gradient(rgba(6,18,31,.55),transparent);color:#fff;font-size:1cqw;font-family:Montserrat;font-weight:600;pointer-events:none}
+.top .bar{flex:1;height:.35cqw;background:rgba(255,255,255,.25);border-radius:1cqw;overflow:hidden}
+.top .bar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .5s}
+.fb{margin-top:1.2cqw;padding:1cqw 1.3cqw;border-radius:.8cqw;font-size:1.3cqw;line-height:1.45;display:none}
+.fb.on{display:block;animation:pop .3s}
+.fb.ok{background:#e6f7ef;border-left:.45cqw solid var(--ok)} .fb.ko{background:#fdecea;border-left:.45cqw solid var(--ko)}
+@keyframes pop{from{opacity:0;transform:translateY(.6cqw)}}
+.choice{display:flex;gap:1cqw;margin-top:1.4cqw}
+.choice .btn{min-width:9cqw}
+/* cover */
+#s0 .c{left:6cqw;top:50%;transform:translateY(-50%);color:#fff;width:52cqw}
+#s0 p{font-size:1.6cqw;margin:1.4cqw 0 2.4cqw;color:#d6e7f5}
+#s0 .tag{display:inline-block;border:1px solid rgba(255,255,255,.4);border-radius:3cqw;padding:.4cqw 1.1cqw;font-size:1cqw;margin-bottom:1.6cqw;color:#bfe9f5}
+/* video */
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+/* chapters */
+#s2 .c{left:5cqw;right:5cqw;top:12cqw}
+#s2 h2{color:#fff}
+.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;margin-top:2cqw}
+.ch{background:var(--glass);border-radius:1.2cqw;padding:1.8cqw 1.6cqw;min-height:16cqw;position:relative;box-shadow:0 1cqw 2.5cqw rgba(0,0,0,.25)}
+.ch b{font-family:Montserrat;font-size:3.6cqw;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;color:transparent}
+.ch p{font-size:1.2cqw;margin-top:.6cqw;color:#40546a}
+/* aims */
+#s3 .c{left:4cqw;top:7.5cqw;width:92cqw}
+.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:1cqw}
+.tile{background:var(--glass);border-radius:1cqw;padding:1.3cqw .8cqw;text-align:center;font-family:Montserrat;font-weight:700;font-size:1.15cqw;color:var(--navy);border:2px solid transparent;transition:all .2s}
+.tile span{display:block;font-size:2cqw;margin-bottom:.4cqw}
+.tile:hover{transform:translateY(-3px)}
+.tile.on{border-color:var(--cyan);background:#fff}
+.tile.seen:not(.on){opacity:.75}
+.reveal{margin-top:1.6cqw;min-height:13cqw}
+/* split screens */
+.left{left:4cqw;top:8cqw;width:54cqw}
+.right-img{position:absolute;right:4cqw;bottom:0;z-index:2;height:88%}
+/* AE vs ADR */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;margin-top:.6cqw}
+.card{perspective:120cqw;height:20cqw;cursor:pointer}
+.card .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:1.1cqw;padding:1.8cqw;display:flex;flex-direction:column;justify-content:center}
+.card .f{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff}
+.card .f h3{color:#fff;font-size:2.4cqw}
+.card .f small{font-size:1.05cqw;opacity:.8;margin-top:.8cqw}
+.card .b{background:#fff;transform:rotateY(180deg);border:2px solid #dbe6f2}
+.card .b p{font-size:1.25cqw}
+.card .b p+p{margin-top:.8cqw;color:#40546a;font-size:1.1cqw}
+/* seriousness */
+.crit{display:grid;grid-template-columns:repeat(3,1fr);gap:.9cqw;margin:.4cqw 0 1cqw}
+.crit div{background:#eef5fd;border-radius:.8cqw;padding:.7cqw .9cqw;font-weight:600;font-size:1.2cqw;color:var(--navy);display:flex;gap:.6cqw;align-items:center}
+.crit div:before{content:"!";flex:none;width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--ko);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1cqw}
+.note{font-size:1.15cqw;color:#40546a}
+/* options */
+.opts{display:grid;gap:.7cqw;margin-top:1cqw}
+.opt{display:flex;align-items:center;gap:1cqw;text-align:left;background:#fff;border:2px solid #dbe6f2;border-radius:.8cqw;padding:.7cqw 1.1cqw;font-size:1.25cqw;color:var(--ink);transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--cyan)}
+.opt i{flex:none;width:1.9cqw;height:1.9cqw;border-radius:.45cqw;border:2px solid var(--blue);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:1cqw;color:#fff}
+.opt.sel{border-color:var(--blue);background:#eef4ff}.opt.sel i{background:var(--blue)}
+.opt.radio i{border-radius:50%}
+.opt.good{border-color:var(--ok);background:#e6f7ef}.opt.bad{border-color:var(--ko);background:#fdecea}
+/* drag and drop */
+#s9 .c{left:4cqw;right:4cqw;top:7cqw}
+.dd{display:grid;grid-template-columns:22cqw 1fr;gap:2cqw;margin-top:1cqw}
+.pool{display:grid;gap:.9cqw;align-content:start}
+.chip{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;font-family:Montserrat;font-weight:700;font-size:1.2cqw;padding:1.1cqw 1.2cqw;border-radius:.8cqw;cursor:grab;touch-action:none;user-select:none;box-shadow:0 .4cqw 1cqw rgba(0,0,0,.2)}
+.chip.picked{outline:3px solid #ffd34d}
+.chip.drag{position:fixed;z-index:99;pointer-events:none;opacity:.92}
+.chip.placed{cursor:default;font-size:1.05cqw;padding:.5cqw .9cqw;box-shadow:none}
+.defs{display:grid;grid-template-columns:1fr 1fr;gap:.9cqw}
+.def{background:var(--glass);border:2px dashed #b8c9dc;border-radius:.9cqw;padding:1cqw 1.2cqw;font-size:1.15cqw;line-height:1.4;min-height:7.6cqw;display:flex;flex-direction:column;justify-content:space-between;gap:.6cqw;transition:all .15s}
+.def.hover{border-color:var(--cyan);background:#fff}
+.def.good{border:2px solid var(--ok);background:#f1fbf6}.def.bad{border:2px solid var(--ko);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* timeline */
+.tabs{display:flex;gap:.8cqw;margin-bottom:1.6cqw}
+.tab{background:#fff;border:2px solid #dbe6f2;color:var(--navy);font-family:Montserrat;font-weight:700;font-size:1.15cqw;padding:.6cqw 1.3cqw;border-radius:3cqw}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:1cqw}
+.tl:before{content:"";position:absolute;left:8%;right:8%;top:3.1cqw;height:.35cqw;background:#dbe6f2;border-radius:1cqw}
+.tl .fill{position:absolute;left:8%;top:3.1cqw;height:.35cqw;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:1cqw;width:0;transition:width 1.4s ease}
+.step{text-align:center;position:relative;opacity:.25;transition:opacity .4s}
+.step.on{opacity:1}
+.step b{display:grid;place-items:center;width:6.4cqw;height:6.4cqw;margin:0 auto 1cqw;border-radius:50%;background:#fff;border:.35cqw solid var(--cyan);font-family:Montserrat;font-weight:800;font-size:1.6cqw;color:var(--navy);position:relative;z-index:1}
+.step p{font-size:1.15cqw;padding:0 1cqw}
+/* responsibilities */
+.resp{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw;margin-bottom:1.2cqw}
+.resp button{background:#fff;border:2px solid #dbe6f2;border-radius:.9cqw;padding:1cqw .6cqw;font-family:Montserrat;font-weight:700;font-size:1.1cqw;color:var(--navy)}
+.resp button b{display:block;font-size:1.8cqw;color:var(--cyan)}
+.resp button.on{border-color:var(--blue);background:#eef4ff}
+/* timed quiz */
+#s12 .c{left:50%;top:6.5cqw;transform:translateX(-50%);width:66cqw}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:1cqw}
+.timer{position:relative;width:5cqw;height:5cqw}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:4}
+.timer .t{position:absolute;inset:0;display:grid;place-items:center;font-family:Montserrat;font-weight:800;font-size:1.6cqw;color:var(--navy)}
+.score{font-family:Montserrat;font-weight:800;font-size:1.3cqw;color:var(--blue)}
+.big{font-family:Montserrat;font-size:6cqw;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;color:transparent;line-height:1}
+#s13 .c{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:52cqw}
+.credit{position:absolute;right:1.4cqw;bottom:.7cqw;font-size:.8cqw;color:rgba(255,255,255,.7);z-index:30;pointer-events:none;text-shadow:0 1px 2px #000}
+</style>
+</head>
+<body>
+<div class="player">
+<div class="top"><span id="chap">Pharmacovigilance · LCPPV</span><div class="bar"><i id="prog"></i></div><span id="num"></span></div>
+
+<!-- 0 COVER -->
+<section class="slide on shade" id="s0">
+  <video class="bg" src="media/lab-loop.mp4" autoplay muted loop playsinline></video>
+  <div class="c">
+    <span class="tag">E-learning · Regulatory training · ≈ 15 min</span>
+    <h1>Pharmacovigilance Training<br>for LCPPV</h1>
+    <p>Local Contact Persons for Pharmacovigilance: understand the aims, the safety data to collect, the reporting time frames and your responsibilities.</p>
+    <button class="btn" data-go="1">Start the training ▸</button>
+  </div>
+</section>
+
+<!-- 1 WELCOME VIDEO -->
+<section class="slide" id="s1">
+  <video class="vid" id="vw" src="media/welcome.mp4" playsinline preload="metadata" controls></video>
+  <div class="nav"><button class="btn" data-go="2">Skip ▸</button></div>
+</section>
+
+<!-- 2 CHAPTERS -->
+<section class="slide shade" id="s2">
+  <img class="bg" src="media/lab-hub.webp" alt="">
+  <div class="c">
+    <div class="kick">Your path</div><h2>Four chapters to master your PV role</h2>
+    <div class="chs">
+      <div class="ch"><b>01</b><h3>PV aims</h3><p>Why pharmacovigilance exists and the regulatory framework behind it.</p></div>
+      <div class="ch"><b>02</b><h3>Safety data</h3><p>AE, ADR, seriousness, expectedness and special situations.</p></div>
+      <div class="ch"><b>03</b><h3>Reporting</h3><p>Expedited time frames for EU &amp; international PV.</p></div>
+      <div class="ch"><b>04</b><h3>LCPPV role</h3><p>Your four core responsibilities, then a timed quiz.</p></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn" data-go="3">Chapter 1 ▸</button></div>
+</section>
+
+<!-- 3 AIMS -->
+<section class="slide shade light" id="s3">
+  <img class="bg" src="media/lab-hub.webp" alt="">
+  <div class="c">
+    <div class="kick">Chapter 1 · PV aims</div><h2>The 7 aims of pharmacovigilance</h2>
+    <p class="note" style="margin-bottom:1.2cqw">Select each aim to discover it. <b id="aimC">0 / 7</b></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="panel reveal" id="aim"><p class="note">Select a card above.</p></div>
+  </div>
+  <div class="nav"><button class="btn" id="aimNext" data-go="4" disabled>Continue ▸</button></div>
+</section>
+
+<!-- 4 IS IT A PV CASE -->
+<section class="slide shade light" id="s4">
+  <img class="bg" src="media/lab-2.webp" alt="">
+  <div class="c panel left">
+    <div class="kick">Chapter 2 · Safety data</div><h2>Is this a PV case?</h2>
+    <p>A patient is taking <b>Drug X</b> and is experiencing a headache.</p>
+    <div class="choice" data-q="pv1"><button class="btn ghost" data-a="1">Yes</button><button class="btn ghost" data-a="0">No</button></div>
+    <div class="fb" id="pv1"></div>
+  </div>
+  <img class="right-img" src="media/question.webp" alt="">
+  <div class="nav"><button class="btn" data-go="5" id="pv1n" disabled>Continue ▸</button></div>
+</section>
+
+<!-- 5 AE vs ADR -->
+<section class="slide shade light" id="s5">
+  <img class="bg" src="media/lab-2.webp" alt="">
+  <div class="c panel" style="left:4cqw;top:7.5cqw;width:62cqw">
+    <div class="kick">Chapter 2 · Safety data</div><h2>AE or ADR: what is the difference?</h2>
+    <p class="note" style="margin-bottom:1.2cqw">Click each card to flip it.</p>
+    <div class="cards">
+      <div class="card" tabindex="0"><div class="in"><div class="f"><h3>Adverse Event</h3><small>AE · tap to flip</small></div>
+        <div class="b"><p>Any untoward medical occurrence in a patient or clinical-trial subject administered a medicinal product.</p><p>It does <b>not</b> necessarily have a causal relationship with the treatment.</p></div></div></div>
+      <div class="card" tabindex="0"><div class="in"><div class="f"><h3>Adverse Drug Reaction</h3><small>ADR · tap to flip</small></div>
+        <div class="b"><p>A response to a medicinal product which is noxious and unintended.</p><p>A causal relationship is at least a reasonable possibility, within or outside the marketing authorisation (overdose, misuse, abuse, medication errors).</p></div></div></div>
+    </div>
+  </div>
+  <img class="right-img" src="media/panel.webp" alt="" style="height:76%;right:4cqw;bottom:10%;border-radius:1cqw">
+  <div class="nav"><button class="btn" data-go="6">Continue ▸</button></div>
+</section>
+
+<!-- 6 SERIOUSNESS -->
+<section class="slide shade light" id="s6">
+  <img class="bg" src="media/lab-hub.webp" alt="">
+  <div class="c panel left" style="width:60cqw;top:4.6cqw;padding:1.6cqw 2.2cqw">
+    <div class="kick">Chapter 2 · Seriousness</div><h2>When is an adverse event serious?</h2>
+    <div class="crit"><div>Results in death</div><div>Life-threatening</div><div>Hospitalisation</div><div>Disability or incapacity</div><div>Congenital anomaly / birth defect</div><div>Medically significant</div></div>
+    <p class="note">Also serious: any suspected transmission of an infectious agent via a medicinal product.</p>
+    <h3 style="margin-top:1.4cqw">Quick check: which of these are SAE criteria? <span class="note">(select all that apply)</span></h3>
+    <div class="opts" id="sae"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:.8cqw" id="saeR"><button class="btn" id="saeV" disabled>Validate</button></div>
+    <div class="fb" id="saeF"></div>
+  </div>
+  <img class="right-img" src="media/doctor.webp" alt="" style="height:62%;right:2.5cqw;bottom:12%;border-radius:1cqw">
+  <div class="nav"><button class="btn" data-go="7" id="saeN" disabled>Continue ▸</button></div>
+</section>
+
+<!-- 7 OVERDOSE -->
+<section class="slide shade light" id="s7">
+  <img class="bg" src="media/lab-2.webp" alt="">
+  <div class="c panel left">
+    <div class="kick">Chapter 2 · Special situations</div><h2>And this one?</h2>
+    <p>A patient takes <b>twice the dose</b> prescribed by the doctor, without experiencing any adverse event. Is it a PV case?</p>
+    <div class="choice" data-q="pv2"><button class="btn ghost" data-a="1">Yes</button><button class="btn ghost" data-a="0">No</button></div>
+    <div class="fb" id="pv2"></div>
+  </div>
+  <img class="right-img" src="media/nurse.webp" alt="">
+  <div class="nav"><button class="btn" data-go="8" id="pv2n" disabled>Continue ▸</button></div>
+</section>
+
+<!-- 8 EXPECTEDNESS -->
+<section class="slide shade light" id="s8">
+  <img class="bg" src="media/lab-2.webp" alt="">
+  <div class="c panel" style="left:4cqw;top:7.5cqw;width:66cqw">
+    <div class="kick">Chapter 2 · Listedness &amp; expectedness</div><h2>Two types of adverse reactions</h2>
+    <div class="cards">
+      <div class="card" tabindex="0"><div class="in"><div class="f"><h3>Expected</h3><small>Listed · tap to flip</small></div>
+        <div class="b"><p>The nature, severity or evolution <b>is consistent</b> with the applicable product information.</p></div></div></div>
+      <div class="card" tabindex="0"><div class="in"><div class="f" style="background:linear-gradient(135deg,#C2415C,#7B6CF6)"><h3>Unexpected</h3><small>Unlisted · tap to flip</small></div>
+        <div class="b"><p>The nature, severity or evolution is <b>not consistent</b> with the applicable product information.</p></div></div></div>
+    </div>
+    <p class="note" style="margin-top:1.2cqw">Listedness is assessed against the CCSI. Expectedness is assessed against the SmPC.</p>
+  </div>
+  <img class="right-img" src="media/scientist.webp" alt="" style="height:60%;right:3cqw;bottom:14%;border-radius:1cqw">
+  <div class="nav"><button class="btn" data-go="9">Continue ▸</button></div>
+</section>
+
+<!-- 9 DRAG AND DROP -->
+<section class="slide shade light" id="s9">
+  <img class="bg" src="media/lab-hub.webp" alt="">
+  <div class="c">
+    <div class="kick">Knowledge check</div><h2>Match each term with its definition</h2>
+    <p class="note">Drag a card onto a definition, or click a card then click a definition. Two definitions are traps.</p>
+    <div class="dd"><div class="pool" id="pool"></div><div class="defs" id="defs"></div></div>
+    <div class="fb" id="ddF" style="max-width:60cqw"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="10" id="ddN" disabled>Continue ▸</button></div>
+</section>
+
+<!-- 10 TIMELINES -->
+<section class="slide shade light" id="s10">
+  <img class="bg" src="media/lab-2.webp" alt="">
+  <div class="c panel" style="left:5cqw;right:5cqw;top:7.5cqw">
+    <div class="kick">Chapter 3 · Reporting</div><h2>Expedited reporting time frames</h2>
+    <div class="tabs"><button class="tab on" data-t="0">Serious valid ICSRs</button><button class="tab" data-t="1">Non-serious valid ICSRs</button></div>
+    <div class="tl" id="tl"><div class="fill" id="fill"></div></div>
+    <p class="note" style="margin-top:1.6cqw">Even if information is missing, the case must be sent on time. The LCPPV provides follow-up information afterwards.</p>
+  </div>
+  <div class="nav"><button class="btn" data-go="11">Chapter 4 ▸</button></div>
+</section>
+
+<!-- 11 RESPONSIBILITIES -->
+<section class="slide shade light" id="s11">
+  <img class="bg" src="media/lab-hub.webp" alt="">
+  <div class="c panel left" style="width:62cqw">
+    <div class="kick">Chapter 4 · LCPPV role</div><h2>Your four responsibilities</h2>
+    <div class="resp" id="resp"></div>
+    <div class="panel" style="box-shadow:none;background:#f3f8fd;min-height:9cqw" id="respT"></div>
+  </div>
+  <img class="right-img" src="media/nurse.webp" alt="">
+  <div class="nav"><button class="btn" data-go="12">Final quiz ▸</button></div>
+</section>
+
+<!-- 12 TIMED QUIZ -->
+<section class="slide shade" id="s12">
+  <img class="bg" src="media/lab-quiz.webp" alt="">
+  <div class="c panel" id="qz"></div>
+</section>
+
+<!-- 13 END -->
+<section class="slide shade" id="s13">
+  <video class="bg" src="media/lab-loop.mp4" autoplay muted loop playsinline></video>
+  <div class="c panel">
+    <div class="kick">Training complete</div>
+    <div class="big" id="final">0/15</div>
+    <h2 style="margin-top:1cqw" id="finalT"></h2>
+    <p class="note">You now know the PV aims, the safety data to collect, the reporting time frames and your LCPPV responsibilities.</p>
+    <div style="display:flex;gap:1cqw;justify-content:center;margin-top:1.8cqw"><button class="btn ghost" data-go="12">↺ Retry the quiz</button><button class="btn" data-go="0">Back to start</button></div>
+  </div>
+</section>
+<div class="credit">Showcase version · Design &amp; development: Innovia Creative Learning</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CH=["","Welcome","Overview","1 · PV aims","2 · Safety data","2 · Safety data","2 · Safety data","2 · Safety data","2 · Safety data","Knowledge check","3 · Reporting","4 · LCPPV role","Final quiz","Complete"];
+let cur=0;
+function go(n){$$('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));cur=n;
+  $('#prog').style.width=(n/13*100)+'%';$('#num').textContent=n?`${n} / 13`:'';$('#chap').textContent='Pharmacovigilance · '+(CH[n]||'LCPPV');
+  const v=$('#vw');if(n===1){v.currentTime=0;v.play().catch(()=>{})}else v.pause();
+  if(n===10)tl(0); if(n===12)startQuiz();}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+$('#vw').onended=()=>go(2);
+
+/* aims */
+const AIMS=[["🛡","Preventing","Preventing harm from adverse reactions in humans arising from the use of authorised medicinal products, within or outside the terms of the marketing authorisation, or from occupational exposure."],
+["🔎","Identification","Identification and qualification of previously unknown adverse drug reactions."],
+["📈","Monitoring","Continued monitoring of the safety of a product throughout its life cycle, to ensure the balance of risks and benefits remains acceptable."],
+["👥","Risk groups","Identification of sub-groups of patients at particular risk of ADRs: risk related to dose, age, gender, underlying disease…"],
+["⚗","Detection","Detection of significant drug–drug interactions between new products and established co-therapies, which may only appear during widespread use."],
+["📣","Communication","Communication of appropriate information to healthcare professionals and to patients / consumers."],
+["✖","Refutation","Refutation of “false positive” ADR signals arising in the professional or lay media, or from spontaneous reports."]];
+const seen=new Set();
+$('#tiles').innerHTML=AIMS.map((a,i)=>`<button class="tile" data-i="${i}"><span>${a[0]}</span>${a[1]}</button>`).join('');
+$$('.tile').forEach(t=>t.onclick=()=>{const a=AIMS[t.dataset.i];$$('.tile').forEach(x=>x.classList.remove('on'));t.classList.add('on','seen');seen.add(t.dataset.i);
+  $('#aim').innerHTML=`<h3>${a[1]}</h3><p style="margin-top:.6cqw">${a[2]}</p>`;$('#aimC').textContent=`${seen.size} / 7`;if(seen.size===7)$('#aimNext').disabled=false});
+
+/* yes/no */
+const YN={pv1:{ok:"Well done! A headache is an adverse event, so this is a PV case. But what exactly do we mean by “adverse event”?",ko:"Not quite. A headache is an adverse event, so this is a PV case. Let’s see what we mean by “adverse event”."},
+ pv2:{ok:"Well done! Taking twice the dose, intentionally or not, is an overdose: a PV special situation the Marketing Authorisation Holder must collect and record, with or without an adverse event.",ko:"Not quite. Taking twice the dose, intentionally or not, is an overdose: a PV special situation that must be collected and recorded, even without any adverse event."}};
+$$('.choice').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=c.dataset.q,ok=b.dataset.a==='1';
+  c.querySelectorAll('button').forEach(x=>{x.disabled=true;x.style.opacity=x===b?1:.45});
+  const f=$('#'+q);f.className='fb on '+(ok?'ok':'ko');f.textContent=YN[q][ok?'ok':'ko'];$('#'+q+'n').disabled=false}));
+
+/* flip cards */
+$$('.card').forEach(c=>{const t=()=>c.classList.toggle('flip');c.onclick=t;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+
+/* SAE multi-select */
+const SAE=[["Results in death",1],["Mild headache",0],["Congenital anomaly or birth defect",1],["Temporary fatigue",0],["Seasonal allergies",0]];
+$('#sae').innerHTML=SAE.map((s,i)=>`<button class="opt" data-i="${i}"><i>✓</i>${s[0]}</button>`).join('');
+$$('#sae .opt').forEach(o=>o.onclick=()=>{o.classList.toggle('sel');$('#saeV').disabled=!$$('#sae .sel').length});
+$('#saeV').onclick=()=>{const sel=$$('#sae .opt').map(o=>o.classList.contains('sel'));const ok=sel.every((v,i)=>v===!!SAE[i][1]);
+  $$('#sae .opt').forEach((o,i)=>{o.disabled=true;if(SAE[i][1])o.classList.add('good');else if(sel[i])o.classList.add('bad')});
+  const f=$('#saeF');f.className='fb on '+(ok?'ok':'ko');
+  f.textContent=(ok?'Correct! ':'Not quite. ')+'Death and congenital anomalies are SAE criteria. A mild headache, temporary fatigue or seasonal allergies are neither life-threatening nor medically significant.';
+  $('#saeR').style.display='none';f.style.marginTop='.8cqw';f.style.fontSize='1.15cqw';$('#saeN').disabled=false};
+
+/* drag & drop */
+const TERMS=[["ae","Adverse Events"],["adr","Adverse Drug Reactions"],["cr","Case Reports"],["ex","Expected Adverse Reaction"]];
+const DEFS=[["adr","Unintended harmful responses to medications, needing causal assessment."],["x","A system for tracking the financial impact of medications on healthcare systems."],
+ ["ae","Any negative medical occurrence in patients, requiring evaluation."],["cr","Must include key patient and event details for proper analysis."],
+ ["x","A routine patient-satisfaction survey on medication use."],["ex","Nature, severity or evolution consistent with the applicable product information."]];
+$('#pool').innerHTML=TERMS.map(t=>`<div class="chip" data-k="${t[0]}" tabindex="0">${t[1]}</div>`).join('');
+$('#defs').innerHTML=DEFS.map((d,i)=>`<div class="def" data-k="${d[0]}" data-i="${i}"><span>${d[1]}</span></div>`).join('');
+let picked=null,placed=0,errors=0;
+function drop(chip,def){ if(!def||def.classList.contains('good'))return;
+  if(chip.dataset.k===def.dataset.k){def.classList.remove('bad');def.classList.add('good');chip.classList.remove('picked');chip.classList.add('placed');def.appendChild(chip);placed++;
+    if(placed===4){const f=$('#ddF');f.className='fb on ok';f.textContent=errors?`All matched, with ${errors} wrong attempt${errors>1?'s':''}. Review the definitions above before moving on.`:'Perfect! All four terms are correctly matched on the first try.';$('#ddN').disabled=false}}
+  else{errors++;def.classList.remove('bad');void def.offsetWidth;def.classList.add('bad')} picked=null;}
+$$('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{if(ch.classList.contains('placed'))return;$$('.chip').forEach(c=>c.classList.remove('picked'));picked=ch;ch.classList.add('picked')});
+  ch.addEventListener('pointerdown',e=>{if(ch.classList.contains('placed'))return;const r=ch.getBoundingClientRect();const g=ch.cloneNode(true);g.classList.add('drag');g.style.width=r.width+'px';
+    const ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=false,over=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<6)return;if(!moved){moved=true;document.body.appendChild(g);ch.style.opacity=.3}
+      g.style.left=ev.clientX-ox+'px';g.style.top=ev.clientY-oy+'px';const el=document.elementFromPoint(ev.clientX,ev.clientY);const d=el&&el.closest('.def');
+      if(over&&over!==d)over.classList.remove('hover');if(d){d.classList.add('hover');over=d}};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!moved)return;g.remove();ch.style.opacity='';if(over)over.classList.remove('hover');drop(ch,over)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)});});
+$$('.def').forEach(d=>d.addEventListener('click',()=>{if(picked)drop(picked,d)}));
+
+/* timeline */
+const TL=[[["D0","First receipt / identification of the case by any employee or subcontracted staff"],["D+3","The LCPPV sends the investigated and documented case to EU & International PV"],["D+15","Report to the competent authorities"]],
+ [["D0","First receipt / identification of the case by any employee or subcontracted staff"],["D+5","The LCPPV sends the investigated and documented case to EU & International PV"],["D+90","Report to the competent authorities"]]];
+function tl(k){$$('.tab').forEach(t=>t.classList.toggle('on',+t.dataset.t===k));
+  $('#tl').innerHTML='<div class="fill" id="fill"></div>'+TL[k].map(s=>`<div class="step"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
+  const st=$$('#tl .step');requestAnimationFrame(()=>{$('#fill').style.width='84%'});st.forEach((s,i)=>setTimeout(()=>s.classList.add('on'),150+i*550));}
+$$('.tab').forEach(t=>t.onclick=()=>tl(+t.dataset.t));
+
+/* responsibilities */
+const RESP=[["Reporting","Report safety data to local authorities (ICSRs, periodic reports) when applicable, outside the EU."],
+ ["Monitoring","Weekly or regular local literature monitoring where applicable. Monitor local PV regulations and share changes with EU & International PV and other key stakeholders."],
+ ["Training","Manage local PV training activities for all concerned local staff, employees or subcontracted staff."],
+ ["Communication","Communicate to EU & International PV any safety issue related to the product."]];
+$('#resp').innerHTML=RESP.map((r,i)=>`<button data-i="${i}"><b>0${i+1}</b>${r[0]}</button>`).join('');
+function resp(i){$$('#resp button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#respT').innerHTML=`<h3>${RESP[i][0]}</h3><p style="margin-top:.5cqw">${RESP[i][1]}</p>`}
+$$('#resp button').forEach(b=>b.onclick=()=>resp(+b.dataset.i));resp(0);
+
+/* timed quiz: 10 s per question, +5 points */
+const QZ=[{q:"What is the definition of an Adverse Drug Reaction (ADR)?",o:["A reaction that occurs only in cases of overdose or misuse.","Any untoward medical occurrence, regardless of causality.","A noxious and unintended response, with at least a reasonable possibility of a causal relationship.","A response that is always life-threatening or results in hospitalisation."],a:2,
+  e:"The ADR implies at least a reasonable possibility of causality. “Regardless of causality” describes an AE."},
+ {q:"Which of these is NOT a source of PV case collection?",o:["Reports from healthcare professionals","Scientific experiments in laboratories","Digital media, such as internal websites","A medical congress"],a:1,
+  e:"PV cases come from patients, healthcare professionals, health authorities, literature, digital media and congresses, not from laboratory experiments."},
+ {q:"Which is a minimum criterion for a valid Individual Case Safety Report (ICSR)?",o:["The patient's full medical history","A suspect medicinal product","The patient's consent form","A detailed description of the event"],a:1,
+  e:"A valid ICSR needs an identifiable reporter, an identifiable patient, a suspected reaction or special situation, and a suspect medicinal product."}];
+let qi=0,score=0,timer=null;
+function startQuiz(){qi=0;score=0;clearInterval(timer);
+  $('#qz').innerHTML=`<div class="kick">Final quiz</div><h2>Ready?</h2><p>3 questions. You have <b>10 seconds</b> to answer each one.<br>Right answer: <b>+5 points</b>. Wrong answer or time up: <b>0 points</b>.</p><div style="margin-top:1.8cqw"><button class="btn" id="qgo">I'm ready ▸</button></div>`;
+  $('#qgo').onclick=ask;}
+function ask(){const Q=QZ[qi];let t=10;
+  $('#qz').innerHTML=`<div class="qhead"><div><div class="kick">Question ${qi+1} of ${QZ.length}</div><div class="score">Score: ${score} pts</div></div>
+   <div class="timer"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" stroke="#dbe6f2"/><circle id="arc" cx="20" cy="20" r="17" stroke="#2BB6D9" stroke-dasharray="106.8" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/></svg><div class="t" id="tt">10</div></div></div>
+   <h2 style="font-size:2cqw">${Q.q}</h2><div class="opts">${Q.o.map((o,i)=>`<button class="opt radio" data-i="${i}"><i></i>${o}</button>`).join('')}</div><div class="fb" id="qf"></div>
+   <div style="display:flex;justify-content:flex-end;margin-top:1cqw"><button class="btn" id="qn" style="visibility:hidden">${qi<QZ.length-1?'Next question ▸':'See my score ▸'}</button></div>`;
+  $$('#qz .opt').forEach(o=>o.onclick=()=>answer(+o.dataset.i));
+  timer=setInterval(()=>{t--;$('#tt').textContent=t;$('#arc').style.strokeDashoffset=106.8*(1-t/10);if(t<=3)$('#arc').style.stroke='#E0524A';if(t<=0)answer(-1)},1000);
+  $('#qn').onclick=()=>{qi++;qi<QZ.length?ask():finish()};}
+function answer(i){clearInterval(timer);const Q=QZ[qi],ok=i===Q.a;if(ok)score+=5;
+  $$('#qz .opt').forEach((o,j)=>{o.disabled=true;if(j===Q.a)o.classList.add('good');else if(j===i)o.classList.add('bad')});
+  const f=$('#qf');f.className='fb on '+(ok?'ok':'ko');f.innerHTML=`<b>${ok?'Correct! +5 points.':i<0?'Time’s up!':'Wrong answer.'}</b> ${Q.e}`;
+  $('.score').textContent=`Score: ${score} pts`;$('#qn').style.visibility='visible';}
+function finish(){$('#final').textContent=`${score}/15`;$('#finalT').textContent=score>=10?'You made it!':'Keep practising';go(13)}
+</script>
+</body>
+</html>

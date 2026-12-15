@@ -1,0 +1,2 @@
+"use strict";(globalThis.webpackChunk_genially_view_client=globalThis.webpackChunk_genially_view_client||[]).push([[8780],{38780(i,l,n){n.d(l,{pillAccordionConfigMigrationScript:()=>c});const c=()=>{}}}]);
+//# sourceMappingURL=https://s3-static-genially.genially.com/view/static/js/8780.cb1665e4.chunk.js.map

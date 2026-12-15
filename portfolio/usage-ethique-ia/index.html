@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage éthique de l'intelligence artificielle</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--v:#6A5AE0;--v2:#8F7CF7;--vl:#EEEBFF;--n:#1E1745;--ink:#221F3A;--ok:#17A673;--ko:#E0524A;--cy:#3FD0D4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#120f2a;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+.player{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#fff;container-type:inline-size}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s;background:radial-gradient(circle at 85% 20%,#efeaff 0,transparent 40%),radial-gradient(circle at 10% 90%,#e6f9fa 0,transparent 35%),#fbfaff}
+.slide.on{opacity:1;visibility:visible}
+.slide.dark{background:linear-gradient(135deg,#2a1f6e,var(--v) 70%,var(--v2))}
+h1,h2,h3,.btn,.kick,.num{font-family:Poppins,sans-serif}
+h1{font-size:4.4cqw;font-weight:800;line-height:1.08;color:var(--n)}
+h2{font-size:2.8cqw;font-weight:800;color:var(--n);line-height:1.12;margin-bottom:1.2cqw}
+h3{font-size:1.5cqw;font-weight:700;color:var(--n)}
+p,li{font-size:1.4cqw;line-height:1.55}
+.kick{font-size:1.05cqw;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--v);margin-bottom:.5cqw}
+.c{position:absolute;z-index:2}
+.panel{background:#fff;border-radius:1.4cqw;box-shadow:0 1cqw 3cqw rgba(60,40,160,.12);padding:2.2cqw 2.6cqw}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{background:var(--v);color:#fff;font-weight:700;font-size:1.3cqw;padding:.85cqw 2.1cqw;border-radius:.8cqw;box-shadow:0 .5cqw 1.2cqw rgba(106,90,224,.35);transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#5848cf}
+.btn:disabled{background:#bdb8d8;box-shadow:none;cursor:not-allowed;transform:none}
+.btn.w{background:#fff;color:var(--v)}
+button:focus-visible{outline:3px solid #ffcf4a;outline-offset:3px}
+.nav{position:absolute;right:2.6cqw;bottom:2.4cqw;z-index:6;display:flex;gap:1cqw}
+.top{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:1.2cqw;padding:1.1cqw 1.8cqw;font-family:Poppins;font-weight:600;font-size:1cqw;color:#7b76a0;pointer-events:none}
+.top .bar{flex:1;height:.35cqw;background:#e6e2fa;border-radius:1cqw;overflow:hidden}
+.top .bar i{display:block;height:100%;width:0;background:var(--v);transition:width .5s}
+.fb{margin-top:1.2cqw;padding:1.1cqw 1.4cqw;border-radius:.9cqw;font-size:1.3cqw;line-height:1.5;display:none}
+.fb.on{display:block;animation:pop .3s}
+.fb.ok{background:#e6f7ef;border-left:.45cqw solid var(--ok)}.fb.ko{background:#fff1ec;border-left:.45cqw solid #F08A4B}
+@keyframes pop{from{opacity:0;transform:translateY(.6cqw)}}
+@keyframes float{50%{transform:translateY(-1cqw)}}
+.float{animation:float 4s ease-in-out infinite}
+/* cover */
+#s0 .robot{position:absolute;right:9cqw;top:5cqw;height:44cqw}
+#s0 .c{left:7cqw;top:50%;transform:translateY(-50%);width:50cqw}
+#s0 .band{position:absolute;left:0;right:0;top:15cqw;height:25cqw;background:linear-gradient(90deg,var(--v),var(--v2));}
+#s0 .c h1{color:#fff}
+#s0 .c .kick{color:#d9d3ff}
+#s0 .tag{position:absolute;left:7cqw;bottom:5cqw;color:#7b76a0;font-size:1.1cqw}
+/* grids */
+.grid{display:grid;gap:1.4cqw}
+.tip{background:#fff;border-radius:1.2cqw;padding:1.8cqw;box-shadow:0 .8cqw 2cqw rgba(60,40,160,.08);animation:pop .5s both}
+.num{font-size:2.8cqw;font-weight:800;color:var(--v);line-height:1}
+.tip p{font-size:1.3cqw;margin-top:.6cqw}
+.obj{display:flex;gap:1.2cqw;align-items:center;background:#fff;border-radius:1cqw;padding:1.2cqw 1.6cqw;box-shadow:0 .6cqw 1.6cqw rgba(60,40,160,.08);animation:pop .5s both}
+.obj .num{font-size:1.1cqw;background:var(--vl);border-radius:.6cqw;padding:.5cqw .8cqw;flex:none}
+.obj p{font-size:1.35cqw;font-weight:600;color:var(--n)}
+/* video */
+.vid{position:absolute;left:8cqw;right:8cqw;top:12cqw;bottom:8cqw;width:84cqw;height:auto;aspect-ratio:16/9;max-height:43cqw;margin:0 auto;border-radius:1.2cqw;background:#000;box-shadow:0 1cqw 3cqw rgba(60,40,160,.2)}
+/* question */
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;margin-top:1.6cqw}
+.choice{background:#fff;border:2px solid #e2ddf8;border-radius:1.2cqw;padding:1.6cqw;font-family:Poppins;font-weight:700;font-size:1.8cqw;color:var(--n);transition:all .15s}
+.choice small{display:block;font-family:Inter;font-weight:600;font-size:1cqw;color:#8d88ad;margin-bottom:.3cqw;text-transform:uppercase;letter-spacing:.12em}
+.choice:hover{border-color:var(--v);transform:translateY(-3px)}
+.choice.sel{border-color:var(--v);background:var(--vl)}
+.choice.right{border-color:var(--ok);background:#e6f7ef}
+/* sources */
+.src{background:#fff;border-radius:1.3cqw;padding:1.8cqw;text-align:center;box-shadow:0 .8cqw 2cqw rgba(60,40,160,.1);border:2px solid transparent;transition:all .2s}
+.src img{height:9cqw;margin-bottom:1cqw}
+.src h3{font-size:1.7cqw}
+.src p{font-size:1.25cqw;margin-top:.6cqw;max-height:0;overflow:hidden;opacity:0;transition:all .4s}
+.src.open{border-color:var(--v)}
+.src.open p{max-height:12cqw;opacity:1}
+.src .hint{font-size:1cqw;color:var(--v);margin-top:.6cqw;font-weight:600}
+.src.open .hint{display:none}
+/* tabs */
+.tabs{display:flex;gap:.8cqw;margin-bottom:1.4cqw}
+.tab{background:#fff;border:2px solid #e2ddf8;border-radius:.8cqw;padding:.8cqw 1.4cqw;font-family:Poppins;font-weight:700;font-size:1.2cqw;color:var(--n)}
+.tab.on{background:var(--v);border-color:var(--v);color:#fff}
+.ex{background:var(--vl);border-radius:.9cqw;padding:1.1cqw 1.4cqw;margin-top:1.2cqw;font-size:1.3cqw}
+.ex b{color:var(--v)}
+/* drag and drop */
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;margin-top:1.2cqw}
+.zone{background:#fff;border:2px dashed #cfc8f3;border-radius:1.2cqw;min-height:15cqw;padding:1.2cqw;display:flex;flex-direction:column;gap:.8cqw;transition:all .15s}
+.zone h3{display:flex;align-items:center;gap:.8cqw}
+.zone h3 img{height:3.4cqw}
+.zone.hover{border-color:var(--v);background:#faf9ff}
+.zone.good{border:2px solid var(--ok)}.zone.bad{border-color:var(--ko);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;min-height:8cqw}
+.card{background:linear-gradient(135deg,var(--v),var(--v2));color:#fff;border-radius:1cqw;padding:1.1cqw 1.3cqw;font-size:1.15cqw;line-height:1.45;cursor:grab;touch-action:none;user-select:none;box-shadow:0 .5cqw 1.2cqw rgba(106,90,224,.3)}
+.card.picked{outline:3px solid #ffcf4a}
+.card.drag{position:fixed;z-index:99;pointer-events:none;opacity:.92}
+.card.placed{cursor:default;background:#e6f7ef;color:var(--ink);box-shadow:none;font-size:1.05cqw}
+/* genially */
+.gen{position:absolute;left:5cqw;right:5cqw;top:11cqw;bottom:7cqw;border:0;border-radius:1.2cqw;box-shadow:0 1cqw 3cqw rgba(60,40,160,.18);background:#fff;width:90cqw;height:38cqw}
+.credit{position:absolute;right:1.4cqw;bottom:.7cqw;font-size:.8cqw;color:#9a95bb;z-index:30;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="player">
+<div class="top"><span id="chap">Usage éthique de l'IA</span><div class="bar"><i id="prog"></i></div><span id="num"></span></div>
+
+<!-- 0 cover -->
+<section class="slide on" id="s0">
+  <div class="band"></div>
+  <img class="robot float" src="media/robot.webp" alt="Robot assistant">
+  <div class="c"><div class="kick">Formation</div><h1>Usage éthique de l'intelligence artificielle</h1>
+    <button class="btn w" style="margin-top:2cqw" data-go="1">Commencer ▸</button></div>
+  <div class="tag">Module de sensibilisation · Enseignement supérieur · ≈ 10 min</div>
+</section>
+
+<!-- 1 bonnes pratiques -->
+<section class="slide" id="s1">
+  <div class="c" style="left:6cqw;right:6cqw;top:8cqw">
+    <div class="kick">Avant de commencer</div><h2>Les bonnes pratiques du e-learning</h2>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:2cqw">
+      <div class="tip"><div class="num">01</div><h3 style="margin-top:.6cqw">Isolez-vous</h3><p>Choisissez un endroit calme et mettez un casque si possible.</p></div>
+      <div class="tip" style="animation-delay:.15s"><div class="num">02</div><h3 style="margin-top:.6cqw">Prenez des notes</h3><p>Et utilisez intelligemment une IA pour vous aider à les organiser.</p></div>
+      <div class="tip" style="animation-delay:.3s"><div class="num">03</div><h3 style="margin-top:.6cqw">Préparez le quiz</h3><p>Des activités jalonnent le module pour tester ce que vous retenez.</p></div>
+    </div>
+  </div>
+  <img src="media/sliders.webp" alt="" class="float" style="position:absolute;left:6cqw;bottom:2cqw;height:10cqw;opacity:.9">
+  <div class="nav"><button class="btn" data-go="2">Suivant ▸</button></div>
+</section>
+
+<!-- 2 objectifs -->
+<section class="slide" id="s2">
+  <img src="media/robot-wifi.webp" alt="" style="mix-blend-mode:multiply;border-radius:1.4cqw;position:absolute;right:3cqw;top:12cqw;width:34cqw">
+  <div class="c" style="left:6cqw;top:8cqw;width:54cqw">
+    <div class="kick">Objectifs</div><h2>À la fin de ce module, vous saurez…</h2>
+    <div class="grid" style="margin-top:1.4cqw">
+      <div class="obj"><span class="num">01</span><p>Développer une culture éthique de l'IA</p></div>
+      <div class="obj" style="animation-delay:.1s"><span class="num">02</span><p>Repérer les risques et agir en conséquence</p></div>
+      <div class="obj" style="animation-delay:.2s"><span class="num">03</span><p>Identifier les points d'entrée des biais</p></div>
+      <div class="obj" style="animation-delay:.3s"><span class="num">04</span><p>Évaluer la qualité d'une explication produite par un système complexe</p></div>
+    </div>
+  </div>
+  <div class="nav"><button class="btn" data-go="3">C'est parti ▸</button></div>
+</section>
+
+<!-- 3 video -->
+<section class="slide" id="s3">
+  <div class="c" style="left:8cqw;top:5.5cqw"><div class="kick">Chapitre · IA et biais algorithmiques</div><h2 style="font-size:2.4cqw">L'IA est-elle vraiment neutre&nbsp;?</h2></div>
+  <video class="vid" id="v1" src="media/neutre.mp4" controls playsinline preload="metadata"></video>
+  <div class="nav"><button class="btn" data-go="4">Suivant ▸</button></div>
+</section>
+
+<!-- 4 question -->
+<section class="slide" id="s4">
+  <img src="media/ai-brain.webp" alt="" class="float" style="position:absolute;right:5cqw;top:9cqw;width:24cqw">
+  <div class="c" style="left:6cqw;top:9cqw;width:62cqw">
+    <div class="kick">À vous de jouer</div><h2>Selon vous, l'IA est-elle plus objective que l'humain&nbsp;?</h2>
+    <div class="choices" id="choices">
+      <button class="choice" data-c="0"><small>Choix 1</small>Oui</button>
+      <button class="choice" data-c="1"><small>Choix 2</small>Non</button>
+      <button class="choice" data-c="2"><small>Choix 3</small>Ça dépend</button>
+    </div>
+    <div class="fb" id="qF"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="5" id="qN" disabled>Suivant ▸</button></div>
+</section>
+
+<!-- 5 sources -->
+<section class="slide" id="s5">
+  <div class="c" style="left:6cqw;right:6cqw;top:8cqw">
+    <div class="kick">Qu'est-ce qu'un biais algorithmique&nbsp;?</div><h2>Ces biais ne viennent pas de « l'IA » elle-même,<br>mais de trois grandes sources</h2>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:1.6cqw" id="srcs">
+      <button class="src"><img src="media/cloud.webp" alt=""><h3>Les données</h3><p>Incomplètes, déséquilibrées ou déjà biaisées.</p><div class="hint">Cliquer pour découvrir</div></button>
+      <button class="src"><img src="media/chat.webp" alt=""><h3>Les concepteurs</h3><p>Nos choix et nos préjugés influencent la programmation.</p><div class="hint">Cliquer pour découvrir</div></button>
+      <button class="src"><img src="media/robot-chip.webp" alt=""><h3>Les usages</h3><p>La manière dont l'algorithme est appliqué peut amplifier les inégalités.</p><div class="hint">Cliquer pour découvrir</div></button>
+    </div>
+  </div>
+  <div class="nav"><button class="btn" data-go="6" id="srcN" disabled>Suivant ▸</button></div>
+</section>
+
+<!-- 6 mecanismes -->
+<section class="slide" id="s6">
+  <img src="media/lock.webp" alt="" style="position:absolute;right:4cqw;bottom:6cqw;width:26cqw">
+  <div class="c panel" style="left:5cqw;top:8cqw;width:62cqw">
+    <div class="kick">Comment les biais apparaissent</div><h2>Trois mécanismes à connaître</h2>
+    <div class="tabs" id="tabs"></div><div id="tabT"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="7">Aller au cas pratique ▸</button></div>
+</section>
+
+<!-- 7 drag drop -->
+<section class="slide" id="s7">
+  <div class="c" style="left:5cqw;right:5cqw;top:7cqw">
+    <div class="kick">Cas pratique</div><h2>Associez chaque exemple à l'origine du biais</h2>
+    <p style="font-size:1.2cqw;color:#6d6890">Glissez une carte dans la bonne colonne, ou cliquez sur la carte puis sur la colonne.</p>
+    <div class="cards" id="cards" style="margin-top:1.2cqw"></div>
+    <div class="zones" id="zones"></div>
+    <div class="fb" id="ddF"></div>
+  </div>
+  <div class="nav"><button class="btn" data-go="8" id="ddN" disabled>Suivant ▸</button></div>
+</section>
+
+<!-- 8 genially -->
+<section class="slide" id="s8">
+  <div class="c" style="left:5cqw;top:5cqw"><div class="kick">Activité interactive · Genially</div><h2 style="font-size:2.3cqw">Allez plus loin</h2></div>
+  <iframe class="gen" id="gen" title="Activité Genially" data-src="https://view.genially.com/698a627ba5b4f763e7859d55" allowfullscreen allow="fullscreen" loading="lazy"></iframe>
+  <div class="nav"><button class="btn" data-go="9">Conclusion ▸</button></div>
+</section>
+
+<!-- 9 conclusion -->
+<section class="slide dark" id="s9">
+  <img src="media/robot.webp" alt="" class="float" style="position:absolute;right:8cqw;top:6cqw;height:42cqw">
+  <div class="c" style="left:7cqw;top:50%;transform:translateY(-50%);width:52cqw">
+    <div class="kick" style="color:#d9d3ff">Conclusion</div>
+    <h1 style="color:#fff;font-size:3.4cqw">Les biais ne viennent pas uniquement de la machine</h1>
+    <p style="color:#ece9ff;margin:1.4cqw 0 2.2cqw">Ils reflètent nos données, nos choix et nos usages. Comprendre leur origine est la première étape pour mieux les prévenir.</p>
+    <button class="btn w" data-go="0">↺ Recommencer</button>
+  </div>
+</section>
+<div class="credit">Conception &amp; réalisation : Innovia Creative Learning</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CH=["","Bonnes pratiques","Objectifs","Biais algorithmiques","Biais algorithmiques","Biais algorithmiques","Biais algorithmiques","Cas pratique","Activité Genially","Conclusion"];
+function go(n){$$('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
+  $('#prog').style.width=(n/9*100)+'%';$('#num').textContent=n?`${n} / 9`:'';$('#chap').textContent="Usage éthique de l'IA"+(CH[n]?' · '+CH[n]:'');
+  const v=$('#v1');if(n===3){v.currentTime=0;v.play().catch(()=>{})}else v.pause();
+  if(n===8&&!$('#gen').src)$('#gen').src=$('#gen').dataset.src;}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
+
+/* question à conséquences */
+const CONS=[["ko","<b>Pas tout à fait.</b> Une IA ne réfléchit pas comme un humain : elle apprend à partir de données. Si ces données sont biaisées, l'IA reproduira ces biais."],
+ ["ko","<b>Pas totalement exact.</b> Une IA n'est pas forcément biaisée. Tout dépend des données et de la manière dont elle est conçue."],
+ ["ok","<b>Exact !</b> L'IA n'est pas neutre par nature. Son objectivité dépend des données utilisées, des choix des concepteurs et du contexte d'utilisation."]];
+$$('.choice').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;$$('.choice').forEach(x=>x.classList.remove('sel','right'));b.classList.add(c===2?'right':'sel');
+  const f=$('#qF');f.className='fb on '+CONS[c][0];f.innerHTML=CONS[c][1]+(c===2?'':' <i>Essayez une autre réponse pour voir sa conséquence.</i>');$('#qN').disabled=false});
+
+/* sources */
+const opened=new Set();
+$$('.src').forEach((s,i)=>s.onclick=()=>{s.classList.add('open');opened.add(i);if(opened.size===3)$('#srcN').disabled=false});
+
+/* mécanismes */
+const MEC=[["🗂️ Données biaisées","Lorsque les données d'entraînement reflètent des stéréotypes ou des déséquilibres existants, l'IA les reproduit.","Un outil de tri de candidatures formé uniquement sur des profils d'hommes pénalise les CV féminins."],
+ ["⚙️ Modèle mal entraîné","Si l'algorithme est mal calibré ou surentraîné sur certaines variables, il peut développer des comportements inattendus.","Une IA de notation de crédit accorde des scores plus faibles à certaines zones géographiques, sans justification économique réelle."],
+ ["🧠 Préjugés implicites","Les choix des concepteurs, comme le choix des variables ou la formulation du problème, peuvent introduire des biais invisibles.","Une IA de modération juge certaines langues ou tournures plus agressives, influencée par les jugements de ses premiers évaluateurs."]];
+$('#tabs').innerHTML=MEC.map((m,i)=>`<button class="tab" data-i="${i}">${m[0]}</button>`).join('');
+function mec(i){$$('#tabs .tab').forEach((t,j)=>t.classList.toggle('on',j===i));$('#tabT').innerHTML=`<p>${MEC[i][1]}</p><div class="ex"><b>Exemple :</b> ${MEC[i][2]}</div>`}
+$$('#tabs .tab').forEach(t=>t.onclick=()=>mec(+t.dataset.i));mec(0);
+
+/* drag & drop */
+const EX=[["d","Un algorithme de recrutement favorise les CV masculins, car il est entraîné sur des données historiques d'embauche."],
+ ["u","Un moteur de recommandation propose toujours les mêmes profils d'emploi, ce qui renforce les inégalités existantes."],
+ ["c","Un système de reconnaissance faciale confond plus souvent les visages à la peau foncée : ses concepteurs l'ont surtout testé sur des visages à la peau claire."]];
+const ZN=[["d","Les données","cloud"],["c","Les concepteurs","chat"],["u","Les usages","robot-chip"]];
+$('#cards').innerHTML=EX.map(e=>`<div class="card" data-k="${e[0]}" tabindex="0">${e[1]}</div>`).join('');
+$('#zones').innerHTML=ZN.map(z=>`<div class="zone" data-k="${z[0]}"><h3><img src="media/${z[2]}.webp" alt="">${z[1]}</h3></div>`).join('');
+let picked=null,placed=0,errors=0;
+function drop(cd,z){if(!z||z.querySelector('.placed'))return;
+  if(cd.dataset.k===z.dataset.k){z.classList.remove('bad');z.classList.add('good');cd.classList.remove('picked');cd.classList.add('placed');z.appendChild(cd);placed++;
+    if(placed===3){const f=$('#ddF');f.className='fb on ok';f.innerHTML=errors?`<b>Bien joué !</b> Tout est associé, avec ${errors} erreur${errors>1?'s':''} en chemin. Retenez que plusieurs sources peuvent se cumuler dans un même cas réel.`:"<b>Parfait !</b> Les trois sources sont identifiées du premier coup. Dans la réalité, plusieurs sources peuvent se cumuler.";$('#ddN').disabled=false}}
+  else{errors++;z.classList.remove('bad');void z.offsetWidth;z.classList.add('bad')}picked=null}
+$$('.card').forEach(cd=>{
+  cd.addEventListener('click',()=>{if(cd.classList.contains('placed'))return;$$('.card').forEach(c=>c.classList.remove('picked'));picked=cd;cd.classList.add('picked')});
+  cd.addEventListener('pointerdown',e=>{if(cd.classList.contains('placed'))return;const r=cd.getBoundingClientRect(),g=cd.cloneNode(true);g.classList.add('drag');g.style.width=r.width+'px';
+    const ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=false,over=null;
+    const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<6)return;if(!moved){moved=true;document.body.appendChild(g);cd.style.opacity=.3}
+      g.style.left=ev.clientX-ox+'px';g.style.top=ev.clientY-oy+'px';const el=document.elementFromPoint(ev.clientX,ev.clientY),z=el&&el.closest('.zone');
+      if(over&&over!==z)over.classList.remove('hover');if(z){z.classList.add('hover');over=z}};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!moved)return;g.remove();cd.style.opacity='';if(over)over.classList.remove('hover');drop(cd,over)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)})});
+$$('.zone').forEach(z=>z.addEventListener('click',()=>{if(picked)drop(picked,z)}));
+</script>
+</body>
+</html>
