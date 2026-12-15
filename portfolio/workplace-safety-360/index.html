@@ -102,121 +102,231 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <script src="three.min.js"></script>
 <script>
 {
-/* ---------- the 7 hazards: x range on the 4096px panorama, y range on 1024 ---------- */
+/* ================= hazards ================= */
 const H=[
- {id:'dock',x:[40,520],y:[300,880],t:'Unprotected loading dock edge',cat:'Falls from height',
+ {id:'dock',t:'Unprotected loading dock edge',cat:'Falls from height',
   r:'The dock door is open with no barrier or dock leveller. A worker or a forklift could fall more than a metre onto the yard.',
   c:'Keep dock doors closed when no truck is docked, or fit a removable barrier and use wheel chocks and dock locks during loading.'},
- {id:'ext',x:[600,1000],y:[380,860],t:'Fire extinguisher blocked',cat:'Fire safety',
+ {id:'ext',t:'Fire extinguisher blocked',cat:'Fire safety',
   r:'In a fire, every second counts. A pallet in front of the extinguisher means nobody can reach it quickly.',
   c:'Keep at least 1 metre clear around firefighting equipment, mark the floor zone and check it during every inspection.'},
- {id:'exit',x:[1060,1500],y:[300,880],t:'Emergency exit obstructed',cat:'Emergency evacuation',
+ {id:'exit',t:'Emergency exit obstructed',cat:'Emergency evacuation',
   r:'Boxes stacked in front of the exit could trap people during an evacuation. Exits must be usable instantly, from the inside.',
   c:'Never store anything in front of exits or along escape routes. Mark keep-clear zones and include exits in daily checks.'},
- {id:'stack',x:[1700,2420],y:[150,430],t:'Unstable load on the top shelf',cat:'Falling objects',
-  r:'Boxes are stacked above the beam and leaning over the edge. They could fall on anyone walking in the aisle.',
+ {id:'stack',t:'Unstable load on the top shelf',cat:'Falling objects',
+  r:'Boxes are stacked above the top beam and overhang the edge. They could fall on anyone walking in the aisle.',
   c:'Respect the rack load and height limits, stack evenly and never overhang. Report damaged racking and secure loads.'},
- {id:'fork',x:[2600,3060],y:[480,880],t:'Forklift parked with raised forks',cat:'Vehicle safety',
-  r:'The forklift is left in the pedestrian walkway with forks raised. Forks can drop, and people can walk into them.',
+ {id:'fork',t:'Forklift parked with raised forks',cat:'Vehicle safety',
+  r:'The forklift is left in the pedestrian walkway with its forks raised. Forks can drop, and people can walk into them.',
   c:'Park only in designated areas, forks fully lowered and tilted forward, engine off and key removed.'},
- {id:'cable',x:[3100,3600],y:[700,960],t:'Damaged cable across the walkway',cat:'Trips & electrical',
+ {id:'cable',t:'Damaged cable across the walkway',cat:'Trips & electrical',
   r:'A frayed extension cable runs across the floor: a trip hazard and a risk of electric shock or fire.',
   c:'Remove damaged cables from service immediately. Route cables away from walkways or use cable covers.'},
- {id:'spill',x:[3620,4080],y:[620,960],t:'Leaking drum and oil spill',cat:'Slips & hazardous substances',
+ {id:'spill',t:'Leaking drum and oil spill',cat:'Slips & hazardous substances',
   r:'Oil is leaking onto the floor. Slips are one of the most common causes of workplace injury.',
   c:'Stop the leak, clean up with a spill kit, put up a wet-floor sign, and store drums on spill-retention pallets.'}];
+const HZ={};H.forEach(h=>HZ[h.id]=h);
 const found=new Set();
 
-/* ---------- draw the flat-style panorama ---------- */
-const W=4096,HH=1024,cv=document.createElement('canvas');cv.width=W;cv.height=HH;const g=cv.getContext('2d');
-const C={wall:'#e9ecf2',wall2:'#dfe3eb',floor:'#c9ccd3',floor2:'#bfc3cb',line:'#F5B700',dark:'#2b2f3a',steel:'#4b6cb7',orange:'#f08a3c',box:'#d8a66b',box2:'#c7925a',green:'#1FA971',red:'#E0524A'};
-function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
-function boxAt(x,y,w,h,tilt){g.save();g.translate(x+w/2,y+h);g.rotate(tilt||0);R(-w/2,-h,w,h,C.box);R(-w/2,-h,w,h*0.18,C.box2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-w*0.08,-h,w*0.16,h);g.restore()}
-function draw(){
- R(0,0,W,HH,C.wall);R(0,0,W,90,'#d6dae3');            // ceiling band
- for(let x=120;x<W;x+=512){R(x,60,240,14,'#fff');R(x+20,74,200,8,'#f7f2c9')} // lights
- R(0,560,W,HH-560,C.floor);for(let x=0;x<W;x+=128)R(x,560,2,HH-560,C.floor2); // floor
- R(0,548,W,14,C.dark);                                  // skirting
- R(0,700,W,16,C.line);R(0,900,W,16,C.line);             // walkway lines
- g.fillStyle='rgba(0,0,0,.35)';g.font='700 26px Raleway, sans-serif';
- for(let x=180;x<W;x+=900){g.fillText('PEDESTRIAN WALKWAY',x,815)}
- /* 1 dock */
- R(60,150,440,400,'#9bb7e0');R(60,150,440,60,'#7d8796');for(let y=150;y<210;y+=12)R(60,y,440,2,'#6a7381');
- R(60,210,440,340,'#cfe3f7');R(60,420,440,130,'#8fbf7a');R(140,300,120,120,'#fff');R(300,330,160,90,'#e4e9f1'); // yard outside
- R(60,550,440,30,'#3b3f4a');for(let x=60;x<500;x+=40){g.fillStyle=C.line;g.beginPath();g.moveTo(x,550);g.lineTo(x+20,550);g.lineTo(x+10,580);g.lineTo(x-10,580);g.fill()}
- R(40,140,20,420,C.dark);R(500,140,20,420,C.dark);
- /* 2 extinguisher */
- R(780,300,56,22,C.red);g.fillStyle='#fff';g.font='700 15px Raleway';g.fillText('FIRE',787,317);
- R(784,340,48,120,C.red);R(794,320,28,24,'#333');R(770,470,76,8,'#888');
- R(640,520,320,40,'#a7794a');R(650,480,300,40,'#a7794a');boxAt(670,380,120,100,0);boxAt(800,360,130,120,0);boxAt(720,260,110,100,0.04);
- R(640,560,320,8,'#8a6239');
- /* 3 emergency exit */
- R(1150,230,260,330,'#4c8a5b');R(1165,245,230,315,'#5aa06c');R(1370,390,18,40,'#ddd');
- R(1200,170,160,46,C.green);g.fillStyle='#fff';g.font='800 24px Raleway';g.fillText('EXIT',1238,202);
- g.beginPath();g.moveTo(1330,193);g.lineTo(1350,193);g.lineTo(1340,180);g.fill();
- boxAt(1100,440,150,120,0);boxAt(1240,420,140,140,0);boxAt(1370,460,110,100,0);boxAt(1160,330,130,110,-0.03);boxAt(1290,320,120,100,0.05);
- /* 4 racking */
- for(const bx of [1600,2080]){R(bx,170,24,390,C.steel);R(bx+440,170,24,390,C.steel);
-  for(const yy of [300,430,555]){R(bx,yy,464,14,C.orange)}}
- for(const bx of [1600,2080]){for(let i=0;i<4;i++){boxAt(bx+34+i*104,210,90,90,0);boxAt(bx+34+i*104,340,90,90,0)}for(let i=0;i<4;i++)boxAt(bx+34+i*104,465,90,90,0)}
- // over-stacked top
- boxAt(1700,120,110,90,0.05);boxAt(1715,40,100,80,0.12);boxAt(1820,110,120,100,-0.06);boxAt(2150,130,100,80,0);boxAt(2260,115,110,95,0.09);boxAt(2290,35,90,80,0.22);
- /* 5 forklift */
- const fx=2650;R(fx,520,240,120,C.line);R(fx+30,420,150,100,'#e0a800');R(fx+40,430,120,70,'#cfe3f7');R(fx+10,400,200,20,C.dark);
- R(fx+250,250,18,390,C.dark);R(fx+280,250,18,390,C.dark);R(fx+240,330,170,16,'#555');R(fx+240,356,170,10,'#666');
- g.fillStyle='#222';for(const wx of [fx+50,fx+200]){g.beginPath();g.arc(wx,650,44,0,7);g.fill();g.fillStyle='#777';g.beginPath();g.arc(wx,650,16,0,7);g.fill();g.fillStyle='#222'}
- /* 6 bench + cable */
- R(3180,430,360,24,'#7a5a3a');R(3200,454,20,110,'#555');R(3500,454,20,110,'#555');R(3250,380,80,50,'#4b6cb7');R(3360,395,120,35,'#888');
- R(3140,470,26,40,'#fff');R(3146,478,6,10,'#333');R(3156,478,6,10,'#333');
- g.strokeStyle='#222';g.lineWidth=9;g.beginPath();g.moveTo(3153,510);g.bezierCurveTo(3150,700,3260,760,3330,790);g.bezierCurveTo(3420,830,3480,880,3560,860);g.stroke();
- g.strokeStyle=C.line;g.lineWidth=4;g.beginPath();g.moveTo(3320,786);g.lineTo(3340,770);g.moveTo(3330,790);g.lineTo(3352,800);g.stroke();
- g.fillStyle=C.orange;g.beginPath();g.moveTo(3325,770);g.lineTo(3345,760);g.lineTo(3335,782);g.fill();
- /* 7 drum + spill */
- R(3760,380,130,180,'#2f6f8f');R(3760,410,130,12,'#245a75');R(3760,500,130,12,'#245a75');R(3790,365,70,18,'#245a75');
- g.fillStyle='#2a2a2a';g.beginPath();g.ellipse(3880,690,170,52,0,0,7);g.fill();g.beginPath();g.ellipse(3800,600,40,40,0,0,7);g.fill();R(3820,555,14,60,'#2a2a2a');
- g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(3840,680,60,12,-0.2,0,7);g.fill();
- /* safe decor */
- R(3940,250,100,140,'#fff');R(3950,262,80,10,C.green);g.fillStyle='#333';g.font='600 13px Roboto';g.fillText('SAFETY',3960,300);g.fillText('BOARD',3962,318);
- /* found markers */
- for(const h of H){if(!found.has(h.id))continue;const cx=(h.x[0]+h.x[1])/2,cy=(h.y[0]+h.y[1])/2;
-  g.lineWidth=10;g.strokeStyle=C.green;g.beginPath();g.ellipse(cx,cy,(h.x[1]-h.x[0])/2,(h.y[1]-h.y[0])/2,0,0,7);g.stroke();
-  g.fillStyle=C.green;g.beginPath();g.arc(cx,h.y[0]+10,30,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.moveTo(cx-14,h.y[0]+10);g.lineTo(cx-3,h.y[0]+22);g.lineTo(cx+16,h.y[0]-4);g.stroke()}
-}
-draw();
-
-/* ---------- 360 viewer ---------- */
+/* ================= renderer ================= */
 const view=document.getElementById('view');
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(renderer.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,0.1,100);
-const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
-const radius=10,height=2*Math.PI*radius*HH/W;
-const geo=new THREE.CylinderGeometry(radius,radius,height,96,1,true);geo.scale(-1,1,1);
-const cyl=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(cyl);
-const capT=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:new THREE.Color(0xd6dae3).convertSRGBToLinear()}));capT.rotation.x=Math.PI/2;capT.position.y=height/2;scene.add(capT);
-const capB=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:new THREE.Color(0xc9ccd3).convertSRGBToLinear()}));capB.rotation.x=-Math.PI/2;capB.position.y=-height/2;scene.add(capB);
-renderer.outputEncoding=THREE.sRGBEncoding;
-let lon=Math.PI*0.08,lat=-0.05,tLon=lon,tLat=lat;
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?90:78;cam.updateProjectionMatrix()}
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.82;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9d1da);scene.fog=new THREE.Fog(0xc9d1da,16,34);
+const cam=new THREE.PerspectiveCamera(68,1,0.05,80);cam.position.set(0,1.65,0);
+
+/* ================= procedural textures ================= */
+function canvasTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+function noise(g,w,h,base,amp,n){g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){const v=(Math.random()-.5)*amp;g.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3)}}
+const tConcrete=canvasTex(1024,1024,(g,w,h)=>{noise(g,w,h,'#9da3a9',.14,60000);g.strokeStyle='rgba(60,60,70,.25)';g.lineWidth=2;for(let i=0;i<=w;i+=256){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}
+ for(let k=0;k<14;k++){g.fillStyle=`rgba(80,80,90,${Math.random()*.08})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,40+Math.random()*120,20+Math.random()*60,Math.random()*3,0,7);g.fill()}},[6,6]);
+const tWall=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#d3d9e0';g.fillRect(0,0,w,h);g.fillStyle='#5b6f8c';g.fillRect(0,h*0.78,w,h*0.22);for(let x=0;x<w;x+=32){g.fillStyle='rgba(0,0,0,.07)';g.fillRect(x,0,3,h);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x+4,0,2,h)}noise(g,w,h,'rgba(0,0,0,0)',.05,4000)},[8,2]);
+const tBox=canvasTex(256,256,(g,w,h)=>{noise(g,w,h,'#c99a62',.1,5000);g.fillStyle='#b98a52';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10);g.fillStyle='rgba(235,215,170,.75)';g.fillRect(w*.42,0,w*.16,h);
+ g.fillStyle='#fff';g.fillRect(24,150,90,58);g.fillStyle='#333';for(let i=0;i<5;i++)g.fillRect(32,160+i*9,60-i*7,4);g.strokeStyle='#333';g.lineWidth=3;g.strokeRect(170,40,50,50);g.beginPath();g.moveTo(185,80);g.lineTo(195,50);g.lineTo(205,80);g.stroke()});
+const tWood=canvasTex(256,64,(g,w,h)=>{noise(g,w,h,'#b88b58',.15,3000);g.strokeStyle='rgba(90,60,30,.35)';for(let i=0;i<8;i++){g.beginPath();g.moveTo(0,Math.random()*h);g.bezierCurveTo(w*.3,Math.random()*h,w*.6,Math.random()*h,w,Math.random()*h);g.stroke()}});
+const tStripe=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#f5b700';g.fillRect(0,0,w,h);g.fillStyle='#1d1d22';for(let x=-64;x<w+64;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x+32,0);g.lineTo(x,h);g.lineTo(x-32,h);g.fill()}},[4,1]);
+function signTex(bg,fg,lines,w=512,h=256,icon){return canvasTex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+ const n=lines.length;lines.forEach((l,i)=>{g.font=`800 ${i===0?Math.round(h*0.36/Math.max(1,n*0.8)):Math.round(h*0.16)}px Raleway, Arial, sans-serif`;g.fillText(l,w/2+(icon?w*0.1:0),h*(i+1)/(n+1))});if(icon)icon(g,w,h)})}
+
+/* ================= materials ================= */
+const M={
+ floor:new THREE.MeshStandardMaterial({map:tConcrete,roughness:.85,metalness:0}),
+ wall:new THREE.MeshStandardMaterial({map:tWall,roughness:.9}),
+ ceil:new THREE.MeshStandardMaterial({color:0xcfd5dc,roughness:1}),
+ steelBlue:new THREE.MeshStandardMaterial({color:0x2f5fb3,roughness:.45,metalness:.55}),
+ orange:new THREE.MeshStandardMaterial({color:0xf07a24,roughness:.5,metalness:.4}),
+ box:new THREE.MeshStandardMaterial({map:tBox,roughness:.85}),
+ wood:new THREE.MeshStandardMaterial({map:tWood,roughness:.9}),
+ dark:new THREE.MeshStandardMaterial({color:0x26282e,roughness:.6,metalness:.3}),
+ grey:new THREE.MeshStandardMaterial({color:0x8a8f99,roughness:.4,metalness:.7}),
+ yellow:new THREE.MeshStandardMaterial({color:0xf5b700,roughness:.45,metalness:.2}),
+ line:new THREE.MeshStandardMaterial({color:0xf5c400,roughness:.6}),
+ red:new THREE.MeshStandardMaterial({color:0xd8282a,roughness:.35,metalness:.3}),
+ green:new THREE.MeshStandardMaterial({color:0x1f8f55,roughness:.5,metalness:.2}),
+ tyre:new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}),
+ glass:new THREE.MeshStandardMaterial({color:0x99c3e6,roughness:.1,metalness:.1,transparent:true,opacity:.45}),
+ oil:new THREE.MeshStandardMaterial({color:0x14120f,roughness:.05,metalness:.6}),
+ drum:new THREE.MeshStandardMaterial({color:0x1f5f8a,roughness:.35,metalness:.6}),
+ stripe:new THREE.MeshStandardMaterial({map:tStripe,roughness:.6}),
+ light:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff6dc,emissiveIntensity:1.4}),
+ sky:new THREE.MeshBasicMaterial({color:0xcfe6ff}),
+ cable:new THREE.MeshStandardMaterial({color:0x111111,roughness:.5}),
+ copper:new THREE.MeshStandardMaterial({color:0xc8743a,roughness:.3,metalness:.9,emissive:0x3a1400})};
+function sign(bg,fg,lines,w,h,emissive){const t=signTex(bg,fg,lines);return new THREE.MeshStandardMaterial({map:t,roughness:.5,emissive:emissive?0xffffff:0x000000,emissiveMap:emissive?t:null,emissiveIntensity:emissive?0.6:0})}
+
+/* ================= helpers ================= */
+function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
+function B(w,h,d,mat,x,y,z,p){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y+h/2,z,p)}
+function crate(p,x,y,z,s=0.6,rot=0,tilt=0){const m=B(s,s*0.8,s,M.box,x,y,z,p);m.rotation.y=rot;m.rotation.z=tilt;return m}
+function pallet(p,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);B(1.2,.03,1.0,M.wood,0,.12,0,g);for(const dz of[-.45,0,.45])B(1.2,.09,.12,M.wood,0,.03,dz,g);for(let i=0;i<5;i++)B(.16,.03,1.0,M.wood,-.5+i*.25,.15,0,g);return g}
+function placeWall(g,x,z,rotY){g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);return g}
+function hz(g,id){g.userData.hz=id;g.traverse(o=>{o.userData.hz=id});return g}
+
+/* ================= room 26 x 26 x 8 ================= */
+const S=9.5,HT=7;
+mesh(new THREE.PlaneGeometry(2*S,2*S),M.floor,0,0,0).rotation.x=-Math.PI/2;
+const ce=mesh(new THREE.PlaneGeometry(2*S,2*S),M.ceil,0,HT,0);ce.rotation.x=Math.PI/2;
+[[0,-S,0],[S,0,-Math.PI/2],[0,S,Math.PI],[-S,0,Math.PI/2]].forEach(([x,z,r],i)=>{
+ if(i===0){ // north wall with dock opening (x -1.6..1.6)
+  for(const [cx,w] of [[-8.3,9.4],[8.3,9.4]]){const m=mesh(new THREE.PlaneGeometry(w,HT),M.wall,cx,HT/2,-S);}
+  mesh(new THREE.PlaneGeometry(3.6,HT-4),M.wall,0,4+(HT-4)/2,-S);return}
+ const m=mesh(new THREE.PlaneGeometry(2*S,HT),M.wall,x,HT/2,z);m.rotation.y=r});
+// skirting + ceiling beams + lamps
+[[0,-S+.02,0],[S-.02,0,-Math.PI/2],[0,S-.02,Math.PI],[-S+.02,0,Math.PI/2]].forEach(([x,z,r])=>{const m=mesh(new THREE.PlaneGeometry(2*S,.35),M.yellow,x,.175,z);m.rotation.y=r;m.position.y=.18});
+for(let i=-2;i<=2;i++){B(2*S,.35,.25,M.dark,0,HT-.4,i*4);}
+const lamps=[];for(const x of[-4.5,0,4.5])for(const z of[-4.5,0,4.5]){B(1.4,.08,.35,M.light,x,HT-.9,z);const pl=new THREE.PointLight(0xfff1d6,.35,16,2);pl.position.set(x,HT-1.1,z);scene.add(pl)}
+// floor markings
+function stripe(x,z,w,d){const m=mesh(new THREE.PlaneGeometry(w,d),M.line,x,.006,z);m.rotation.x=-Math.PI/2;m.castShadow=false}
+stripe(0,-1.4,17,.12);stripe(0,1.4,17,.12);stripe(-1.4,0,.12,17);stripe(1.4,0,.12,17); // pedestrian crossing hint
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xeef3ff,0x6b6258,.5));
+const sun=new THREE.DirectionalLight(0xfff3e0,1.1);sun.position.set(5,11,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:35});sun.shadow.bias=-0.0004;sun.shadow.radius=4;scene.add(sun);
+
+/* ================= 1. loading dock (north) ================= */
+{const g=hz(new THREE.Group(),'dock');scene.add(g);
+ // outside yard
+ const yard=mesh(new THREE.PlaneGeometry(14,10),new THREE.MeshStandardMaterial({color:0x6f747c,roughness:1}),0,-1.3,-S-5);yard.rotation.x=-Math.PI/2;
+ mesh(new THREE.PlaneGeometry(30,14),new THREE.MeshBasicMaterial({color:0x8fb4d6}),0,5,-S-10);{const tr=new THREE.Group();tr.position.set(1.5,-1.3,-S-6);scene.add(tr);B(2.6,2.8,6,new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.7}),0,1.3,0,tr);B(2.6,.3,6,M.dark,0,1.0,0,tr);for(const z of[-2,2]){const w=mesh(new THREE.CylinderGeometry(.5,.5,2.4,20),M.tyre,0,.5,z,tr);w.rotation.z=Math.PI/2}}
+ const sl=new THREE.PointLight(0xdff0ff,.6,10,2);sl.position.set(0,3,-S-1);scene.add(sl);
+ B(3.6,.12,.25,M.stripe,0,0,-S+.12,g); // stripe edge
+ B(3.2,.35,.6,M.dark,0,3.65,-S+.25,g); // rolled door
+ B(.25,4,.35,M.yellow,-1.75,0,-S+.17,g);B(.25,4,.35,M.yellow,1.75,0,-S+.17,g);
+ B(3.2,1.3,.3,new THREE.MeshStandardMaterial({color:0x3a3d44,roughness:.9}),0,-1.3,-S-.15,g);
+ // a truck far away (empty bay)
+ const sg=mesh(new THREE.PlaneGeometry(1.4,.7),sign('#f5b700','#111',['DOCK 3']),2.6,4.2,-S+.02,g);
+ g.userData.marker=new THREE.Vector3(0,2.2,-S+.5);}
+
+/* ================= 2. extinguisher blocked (north wall, x=6.5) ================= */
+{const g=hz(new THREE.Group(),'ext');scene.add(g);const x=5.2,z=-S+.05;
+ mesh(new THREE.PlaneGeometry(1.3,.7),sign('#d8282a','#fff',['FIRE','EXTINGUISHER']),x,2.5,z+.01,g);
+ mesh(new THREE.CylinderGeometry(.13,.13,.62,24),M.red,x,1.15,z+.25,g);B(.08,.15,.08,M.dark,x,1.46,z+.25,g);
+ B(.4,.05,.2,M.grey,x,.8,z+.2,g);
+ const p=pallet(g,x,0,z+1.0);for(const [dx,dy,dz] of[[-.3,.18,-.2],[.3,.18,-.2],[-.3,.18,.25],[.3,.18,.25],[0,.66,0],[-.28,.66,.2]])crate(p,dx,dy,dz,.55,Math.random()*.2);
+ g.userData.marker=new THREE.Vector3(x,2.2,z+1)}
+
+/* ================= 3. emergency exit blocked (east wall) ================= */
+{const g=hz(new THREE.Group(),'exit');scene.add(g);const z=-2.8,x=S-.04;
+ const door=B(.08,2.3,1.6,M.green,x,0,z,g);B(.1,.08,1.3,M.grey,x-.06,1.05,z,g);
+ const ex=mesh(new THREE.PlaneGeometry(1.7,.62),sign('#1f9a5a','#fff',['EXIT ➜'],512,192),x-.03,2.65,z,g);ex.rotation.y=-Math.PI/2;
+ const p=pallet(g,x-.9,0,z);p.rotation.y=.3;for(const [dx,dy,dz,s] of[[-.25,.18,-.3,.6],[.28,.18,-.25,.55],[0,.18,.3,.6],[0,.66,0,.6],[.15,1.12,.05,.5]])crate(p,dx,dy,dz,s,Math.random()*.3);
+ crate(g,x-1.9,0,z+.9,.7,.4);crate(g,x-1.7,0,z-1.0,.6,-.2);
+ g.userData.marker=new THREE.Vector3(x-.8,2.6,z)}
+
+/* ================= 4. racking with unstable top load (south) ================= */
+const rackRow=(z,rotY,withHazard)=>{const g=new THREE.Group();g.position.set(0,0,z);g.rotation.y=rotY;scene.add(g);
+ const bays=4,bw=2.7,levels=[.15,1.6,3.05,4.5];
+ for(let b=0;b<=bays;b++){const x=-bays*bw/2+b*bw;B(.09,4.6,.09,M.steelBlue,x,0,-.5,g);B(.09,4.6,.09,M.steelBlue,x,0,.5,g);for(let y=.6;y<4.5;y+=.8)B(.04,.04,1,M.steelBlue,x,y,0,g)}
+ for(let b=0;b<bays;b++){const cx=-bays*bw/2+b*bw+bw/2;
+  for(const y of levels){B(bw,.11,.08,M.orange,cx,y,-.5,g);B(bw,.11,.08,M.orange,cx,y,.5,g);
+   if(y<4.4){for(const dx of[-.65,.65]){const p=pallet(g,cx+dx,y+.11,0);p.rotation.y=Math.PI/2;p.scale.set(.85,1,1);
+    const n=1+((b+dx>0?1:0)+Math.round(y))%2;for(let k=0;k<n;k++)crate(p,(k%2?.22:-.22),.18,(k?0.2:-0.2),.5,Math.random()*.15)}}}}
+ return g};
+const rs=rackRow(5.8,0,false);rs.scale.set(.82,1,1);
+const rack2=rackRow(-6.9,0,false);rack2.position.x=-5.2;rack2.scale.set(.5,1,1);const rack3=rackRow(0,Math.PI/2,false);rack3.position.set(S-1.1,0,3.6);rack3.scale.set(.45,1,1);
+{const g=hz(new THREE.Group(),'stack');scene.add(g);
+ const y=4.62,z=5.8;
+ crate(g,-1.8,y,z-.1,.7,.1);crate(g,-1.6,y+.56,z+.15,.65,.35,.12);crate(g,-1.0,y,z+.35,.7,-.15,.05);crate(g,-1.4,y+1.08,z+.3,.55,.6,.25);
+ crate(g,-.6,y+.56,z+.45,.6,.1,-.1);
+ g.userData.marker=new THREE.Vector3(-1.3,6.3,z)}
+
+/* ================= 5. forklift with raised forks (south-west walkway) ================= */
+{const g=hz(new THREE.Group(),'fork');g.position.set(-3.2,0,2.6);g.rotation.y=2.2;scene.add(g);
+ B(1.1,.7,1.8,M.yellow,0,.25,0,g);B(1.0,.45,.6,M.dark,0,.95,.55,g); // body + counterweight
+ B(.7,.5,.7,M.dark,0,.95,-.1,g); // seat base
+ for(const [x,z] of[[-.45,-.6],[.45,-.6],[-.45,.6],[.45,.6]])B(.06,1.3,.06,M.dark,x,.95,z,g);B(1.0,.06,1.3,M.dark,0,2.25,0,g);
+ for(const [x,z,r] of[[-.6,-.55,.3],[.6,-.55,.3],[-.6,.6,.25],[.6,.6,.25]]){const w=mesh(new THREE.CylinderGeometry(r,r,.25,24),M.tyre,x,r,z,g);w.rotation.z=Math.PI/2}
+ B(.09,3.2,.12,M.dark,-.35,0,-1.0,g);B(.09,3.2,.12,M.dark,.35,0,-1.0,g);B(.8,.1,.12,M.dark,0,3.1,-1.0,g);
+ const fy=1.55;B(.8,.5,.08,M.grey,0,fy,-1.1,g);B(.12,.05,1.2,M.grey,-.25,fy,-1.7,g);B(.12,.05,1.2,M.grey,.25,fy,-1.7,g);
+ g.userData.marker=new THREE.Vector3(-3.2,2.8,2.6)}
+
+/* ================= 6. damaged cable across walkway (west) ================= */
+{const g=hz(new THREE.Group(),'cable');scene.add(g);
+ B(1.9,.06,.8,M.wood,-S+1.1,.9,-.5,g);for(const [dx,dz] of[[-.85,-.35],[.85,-.35],[-.85,.35],[.85,.35]])B(.06,.9,.06,M.dark,-S+1.1+dx,0,-.5+dz,g);
+ B(.4,.3,.3,M.steelBlue,-S+.7,.96,-.6,g);B(.5,.18,.35,M.grey,-S+1.5,.96,-.4,g);
+ B(.25,.35,.08,new THREE.MeshStandardMaterial({color:0xf2f2f2}),-S+.05,.4,1.2,g);
+ const pts=[[-S+.1,.45,1.2],[-S+.4,.03,1.4],[-S+1.6,.03,1.0],[-S+3,.03,1.6],[-S+4.6,.03,.8],[-S+6,.03,1.3]].map(p=>new THREE.Vector3(...p));
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.025,10),M.cable,0,0,0,g);
+ const fr=pts[3];for(let i=0;i<6;i++){const c=mesh(new THREE.CylinderGeometry(.006,.006,.12,6),M.copper,fr.x+(Math.random()-.5)*.05,.04,fr.z+(Math.random()-.5)*.05,g);c.rotation.z=Math.random()*3;c.rotation.x=Math.random()*3}
+ B(.3,.1,.2,new THREE.MeshStandardMaterial({color:0xf07a24}),-S+6.1,0,1.3,g);
+ g.userData.marker=new THREE.Vector3(-S+3,1.2,1.3)}
+
+/* ================= 7. leaking drum (north-west) ================= */
+{const g=hz(new THREE.Group(),'spill');scene.add(g);const x=-5.4,z=-3.2;
+ for(const [dx,dz,tip] of[[0,0,0],[.65,.1,0],[-.1,.7,1]]){const d=mesh(new THREE.CylinderGeometry(.3,.3,.9,28),M.drum,x+dx,.45,z+dz,g);
+  for(const y of[-.25,.25]){const r=mesh(new THREE.TorusGeometry(.305,.02,8,28),M.dark,0,y,0,d);r.rotation.x=Math.PI/2}
+  if(tip){d.rotation.z=Math.PI/2;d.position.y=.3;d.position.x+=.2}}
+ const oil=mesh(new THREE.CircleGeometry(1,48),M.oil,x+.9,.008,z+1.3,g);oil.rotation.x=-Math.PI/2;oil.scale.set(1.5,1,1);oil.castShadow=false;
+ const o2=mesh(new THREE.CircleGeometry(.4,32),M.oil,x+2.1,.009,z+1.9,g);o2.rotation.x=-Math.PI/2;o2.castShadow=false;
+ g.userData.marker=new THREE.Vector3(x+.8,1.6,z+1)}
+
+/* ================= safe props (not hazards) ================= */
+{const board=mesh(new THREE.PlaneGeometry(1.8,1.1),sign('#ffffff','#1B1B27',['SAFETY FIRST','Report hazards · Wear PPE']),-S+.03,1.9,-5.6);board.rotation.y=Math.PI/2;
+ const ppe=new THREE.Group();ppe.position.set(-S+.4,0,-7.2);scene.add(ppe);B(.5,1.6,.6,M.grey,0,0,0,ppe);
+ for(const [y,c] of[[1.7,0xf5b700],[1.3,0xf07a24]]){const hat=mesh(new THREE.SphereGeometry(.16,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:c,roughness:.4}),0,y,.2,ppe)}
+ for(const [x,z] of[[5.6,1.2],[6.9,1.3],[6.2,-.2],[-6.6,6.9],[2.2,-7.9]]){const p=pallet(scene,x,0,z);for(const [dx,dz] of[[-.28,-.22],[.28,-.22],[-.28,.24],[.28,.24]])crate(p,dx,.18,dz,.52)}
+ for(const [x,z] of[[2.6,-8.4],[-2.6,-8.4]]){const c=mesh(new THREE.ConeGeometry(.18,.5,16),new THREE.MeshStandardMaterial({color:0xf07a24,roughness:.5}),x,.25,z)}}
+
+/* ================= found markers ================= */
+const markerMat=new THREE.MeshBasicMaterial({color:0x1fa971,transparent:true,opacity:.95,depthTest:false});
+const ckTex=canvasTex(128,128,(g)=>{g.fillStyle='#1fa971';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(36,66);g.lineTo(56,86);g.lineTo(94,44);g.stroke()});
+const markers={};
+function addMarker(id){const grp=scene.children.find(o=>o.userData.hz===id&&o.userData.marker);const p=grp.userData.marker;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ckTex,depthTest:false}));sp.position.copy(p);sp.scale.set(.6,.6,.6);sp.renderOrder=9;scene.add(sp);markers[id]=sp;
+ grp.traverse(o=>{if(o.isMesh&&o.material&&!o.userData.glow){o.userData.glow=1;o.material=o.material.clone();o.material.emissive=new THREE.Color(0x1fa971);o.material.emissiveIntensity=.18}})}
+function clearMarkers(){for(const id in markers){scene.remove(markers[id]);delete markers[id]}
+ scene.traverse(o=>{if(o.isMesh&&o.userData.glow){o.material.emissiveIntensity=0;o.userData.glow=0}})}
+
+/* ================= look-around controls ================= */
+let yaw=0.25,pitch=-0.08,tYaw=yaw,tPitch=pitch;const maxP=0.9;
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?82:68;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-const maxLat=0.42;
-function loop(){lon+=(tLon-lon)*0.15;lat+=(tLat-lat)*0.15;
- cam.lookAt(new THREE.Vector3(Math.sin(lon)*Math.cos(lat),Math.sin(lat),-Math.cos(lon)*Math.cos(lat)));renderer.render(scene,cam);requestAnimationFrame(loop)}
-loop();
+let t0=performance.now();
+function loop(t){yaw+=(tYaw-yaw)*.14;pitch+=(tPitch-pitch)*.14;
+ cam.lookAt(cam.position.x+Math.sin(yaw)*Math.cos(pitch),cam.position.y+Math.sin(pitch),cam.position.z-Math.cos(yaw)*Math.cos(pitch));
+ const s=1+.08*Math.sin(t/300);for(const id in markers)markers[id].scale.set(.6*s,.6*s,1);
+ renderer.render(scene,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__setView=(y,p)=>{yaw=tYaw=y;pitch=tPitch=p};
 let down=null,moved=0;
-view.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lon:tLon,lat:tLat};moved=0;view.classList.add('drag');view.setPointerCapture(e.pointerId)});
+view.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw:tYaw,p:tPitch};moved=0;view.classList.add('drag');view.setPointerCapture(e.pointerId)});
 view.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.max(moved,Math.hypot(dx,dy));
- const k=cam.fov/innerHeight*Math.PI/180;tLon=down.lon-dx*k;tLat=Math.max(-maxLat,Math.min(maxLat,down.lat+dy*k));if(moved>8)hideDrag()});
+ const k=cam.fov/innerHeight*Math.PI/180;tYaw=down.yaw-dx*k;tPitch=Math.max(-maxP,Math.min(maxP,down.p+dy*k));if(moved>8)hideDrag()});
 view.addEventListener('pointerup',e=>{view.classList.remove('drag');if(down&&moved<8)pick(e.clientX,e.clientY);down=null});
-addEventListener('keydown',e=>{if(document.querySelector('.ov.on'))return;if(e.key==='ArrowLeft')tLon-=0.25;if(e.key==='ArrowRight')tLon+=0.25;if(e.key==='ArrowUp')tLat=Math.min(maxLat,tLat+0.1);if(e.key==='ArrowDown')tLat=Math.max(-maxLat,tLat-0.1)});
+view.addEventListener('wheel',e=>{e.preventDefault();cam.fov=Math.max(38,Math.min(85,cam.fov+e.deltaY*.03));cam.updateProjectionMatrix()},{passive:false});
+addEventListener('keydown',e=>{if(document.querySelector('.ov.on'))return;if(e.key==='ArrowLeft')tYaw-=.25;if(e.key==='ArrowRight')tYaw+=.25;if(e.key==='ArrowUp')tPitch=Math.min(maxP,tPitch+.12);if(e.key==='ArrowDown')tPitch=Math.max(-maxP,tPitch-.12)});
 const ray=new THREE.Raycaster();
-function pick(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},cam);const hit=ray.intersectObject(cyl)[0];if(!hit||!hit.uv)return;
- const px=hit.uv.x*W,py=(1-hit.uv.y)*HH;const h=H.find(h=>px>=h.x[0]&&px<=h.x[1]&&py>=h.y[0]&&py<=h.y[1]);
- if(!h){toast('Looks fine here. Keep looking!');return}
- if(found.has(h.id)){toast('Already spotted: '+h.t);return}
- found.add(h.id);draw();tex.needsUpdate=true;hud();showFb(h)}
-/* direction of a hazard for hints: u -> lon */
-function lonOf(h){const u=((h.x[0]+h.x[1])/2)/W;return u*2*Math.PI-Math.PI/2} // CylinderGeometry: u=0 at -z after scale flip
-/* ---------- UI ---------- */
+function pick(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},cam);const hits=ray.intersectObjects(scene.children,true);
+ const hit=hits.find(h=>!h.object.isSprite);if(!hit)return;let o=hit.object;while(o&&!o.userData.hz)o=o.parent;const id=o&&o.userData.hz;
+ if(!id){toast('Looks fine here. Keep looking!');return}
+ if(found.has(id)){toast('Already spotted: '+HZ[id].t);return}
+ found.add(id);addMarker(id);hud();showFb(HZ[id])}
+
+/* ================= UI ================= */
 const $=s=>document.querySelector(s);
 $('#dots').innerHTML=H.map(()=>'<i></i>').join('');
 function hud(){$('#cnt').textContent=found.size+' / 7';[...document.querySelectorAll('#dots i')].forEach((d,i)=>d.classList.toggle('on',i<found.size))}
@@ -227,22 +337,22 @@ function showFb(h){$('#fbTag').textContent='Hazard '+found.size+' of 7 · '+h.ca
 $('#fbX').onclick=()=>{found.size===7?showEnd():close()};
 function listHtml(){return H.map(h=>found.has(h.id)?`<div class="ok"><i>✓</i><span><b>${h.t}</b> · ${h.cat}</span></div>`:`<div><i>?</i><span>Not found yet · ${h.cat}</span></div>`).join('')}
 $('#listBtn').onclick=()=>{$('#list').innerHTML=listHtml();open('lst')};$('#lstX').onclick=close;
-function showEnd(){$('#score').innerHTML=found.size+'<small> / 7</small>';
- $('#endH').textContent=found.size===7?'Great eye for risk!':'Good start';
+function showEnd(){$('#score').innerHTML=found.size+'<small> / 7</small>';$('#endH').textContent='Great eye for risk!';
  $('#endP').textContent='Each of these hazards is a common cause of workplace injury. Use this checklist on your next real walk-through.';
  $('#endList').innerHTML=H.map(h=>`<div class="ok"><i>✓</i><span><b>${h.t}</b> · ${h.c}</span></div>`).join('');open('end')}
-$('#again').onclick=()=>{found.clear();draw();tex.needsUpdate=true;hud();close()};$('#explore').onclick=close;
+$('#again').onclick=()=>{found.clear();clearMarkers();hud();close()};$('#explore').onclick=close;
 $('#start').onclick=()=>{close();setTimeout(hideDrag,6000)};
 function hideDrag(){$('#drag').style.opacity=0}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 $('#hintBtn').onclick=()=>{const h=H.find(h=>!found.has(h.id));if(!h){toast('All hazards found!');return}
- // rotate view towards it via raycast-free estimate: sample lon that maps to the hazard
- let best=0,bd=1e9;for(let a=0;a<Math.PI*2;a+=0.02){ray.setFromCamera({x:0,y:0},cam);const dir=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));ray.set(new THREE.Vector3(),dir);const hit=ray.intersectObject(cyl)[0];if(!hit)continue;const px=hit.uv.x*W;const d=Math.abs(px-(h.x[0]+h.x[1])/2);if(d<bd){bd=d;best=a}}
- const cur=((tLon%(2*Math.PI))+2*Math.PI)%(2*Math.PI);let diff=best-cur;if(diff>Math.PI)diff-=2*Math.PI;if(diff<-Math.PI)diff+=2*Math.PI;tLon+=diff;tLat=-0.05;toast('Look around here: '+h.cat.toLowerCase())};
+ const grp=scene.children.find(o=>o.userData.hz===h.id&&o.userData.marker);const p=grp.userData.marker;
+ const ty=Math.atan2(p.x,-p.z);let d=ty-tYaw;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;tYaw+=d;
+ tPitch=Math.max(-maxP,Math.min(maxP,Math.atan2(p.y-1.9-cam.position.y+1.2,Math.hypot(p.x,p.z))));toast('Look around here: '+h.cat.toLowerCase())};
 $('#fsBtn').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 hud();
 }
+
 </script>
 </body>
 </html>
