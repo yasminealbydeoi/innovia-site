@@ -369,6 +369,11 @@
     border-top: 1px solid var(--border-dark);
   }
   footer.site-footer .logo-footer { display: inline-flex; margin-bottom: 14px; justify-content: center; }
+
+  .media-actions{position:absolute;top:10px;right:10px;display:none;gap:8px;z-index:3}
+  .project-media.is-playing .media-actions{display:flex}
+  .media-actions button,.media-actions a{font:600 .75rem Raleway,sans-serif;padding:7px 12px;border-radius:999px;border:0;cursor:pointer;background:rgba(27,27,39,.78);color:#fff;backdrop-filter:blur(6px)}
+  .media-actions button:hover,.media-actions a:hover{background:var(--accent)}
 </style>
 </head>
 <body>
@@ -507,11 +512,11 @@
     <div class="section-head">
       <span class="kicker">Selected Work</span>
       <h2>Modules built for diverse and demanding contexts.</h2>
-      <p class="sub">Five representative projects developed with the Articulate suite (Storyline &amp; Rise). Click any preview to launch the interactive module.</p>
+      <p class="sub">Seven representative projects: Articulate Storyline, Rise, Genially and a 360° environment. Click any preview to launch the interactive module.</p>
     </div>
     <div class="projects-grid">
       <article class="project">
-        <div class="project-media" data-src="https://360.eu.articulate.com/review/content/115d97e9-2c6a-4971-a4ce-3b4f7744eb35/review">
+        <div class="project-media" data-src="portfolio/first-day-difficult-class/index.html">
           <img src="https://cdn.gamma.app/uyph3j78g9sfd4n/efd89ac403444815a848452202c495aa/original/6-rnd-hki-0-g-8-e.png" alt="First Day in a Difficult Class — preview">
           <div class="play-overlay"><div class="play-btn"></div></div>
         </div>
@@ -534,7 +539,7 @@
       </article>
 
       <article class="project">
-        <div class="project-media" data-src="https://360.eu.articulate.com/review/content/4b9e9565-af8a-4a8c-a5bb-66850738e643/review">
+        <div class="project-media" data-src="portfolio/usage-ethique-ia/index.html">
           <img src="https://cdn.gamma.app/uyph3j78g9sfd4n/f9bf408384654a83bd9464060839df58/original/6-enrj-pi-2-rkn.png" alt="Ethical Use of Artificial Intelligence — preview">
           <div class="play-overlay"><div class="play-btn"></div></div>
         </div>
@@ -557,7 +562,7 @@
       </article>
 
       <article class="project">
-        <div class="project-media" data-src="https://360.eu.articulate.com/review/content/cb80f7cc-3788-4f9e-b3c4-8aa1a35babde/review">
+        <div class="project-media" data-src="portfolio/pharmacovigilance/index.html">
           <img src="https://cdn.gamma.app/uyph3j78g9sfd4n/fc54a86130e642daae776ef067395655/original/5-trougrh-lhh.png" alt="Pharmacovigilance — preview">
           <div class="play-overlay"><div class="play-btn"></div></div>
         </div>
@@ -580,7 +585,7 @@
       </article>
 
       <article class="project">
-        <div class="project-media" data-src="https://360.eu.articulate.com/review/content/1a0d268c-f6ac-4d98-a617-628a1da8083a/review">
+        <div class="project-media" data-src="portfolio/master-data/index.html">
           <img src="https://cdn.gamma.app/uyph3j78g9sfd4n/8cfda7bad7f94eeeb845166b6b7d9361/original/5-w-9-iemmjo-jf.png" alt="Master Data Management — preview">
           <div class="play-overlay"><div class="play-btn"></div></div>
         </div>
@@ -626,6 +631,48 @@
           </div>
         </div>
       </article>
+
+      <article class="project">
+        <div class="project-media" data-src="portfolio/gestion-du-temps/index.html">
+          <img src="portfolio/gestion-du-temps/thumb.jpg" alt="Time management — preview">
+          <div class="play-overlay"><div class="play-btn"></div></div>
+        </div>
+        <div class="project-body">
+          <span class="tag">Soft skills · Genially</span>
+          <h3>Time Management</h3>
+          <p class="client">Interactive Genially module</p>
+          <p class="desc">
+              A 20-minute interactive module: learners explore an office map with 5 zones to take back control of their workday. Free exploration, isometric illustrations and non-linear navigation, fully designed and produced in Genially. (Module in French.)
+            </p>
+            <div class="features">
+                <span>Genially</span>
+                <span>Free exploration</span>
+                <span>5 interactive zones</span>
+                <span>Non-linear navigation</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="project-media" data-src="portfolio/workplace-safety-360/index.html">
+          <img src="portfolio/workplace-safety-360/thumb.jpg" alt="Spot the Hazards, 360° environment — preview">
+          <div class="play-overlay"><div class="play-btn"></div></div>
+        </div>
+        <div class="project-body">
+          <span class="tag">Workplace health & safety · 360°</span>
+          <h3>Spot the Hazards — Warehouse Safety 360°</h3>
+          <p class="client">Immersive 360° environment</p>
+          <p class="desc">
+              A 360° environment learners navigate by mouse or touch: they inspect a warehouse and spot 7 hazards (loading dock, emergency exit, forklift, spill…). Each hazard triggers “why it matters / control measure” feedback, with hints, a checklist and a final debrief.
+            </p>
+            <div class="features">
+                <span>360° environment</span>
+                <span>Hazard hunt</span>
+                <span>Per-hazard feedback</span>
+                <span>HTML / WebGL</span>
+          </div>
+        </div>
+      </article>
     </div>
     <script>
       document.querySelectorAll('.project-media').forEach(m => {
@@ -643,6 +690,16 @@
           iframe.setAttribute('allowfullscreen', '');
           m.appendChild(iframe);
           m.classList.add('is-playing');
+          const bar = document.createElement('div');
+          bar.className = 'media-actions';
+          bar.innerHTML = '<button type="button">⛶ Full screen</button><a href="' + url + '" target="_blank" rel="noopener">↗ New tab</a>';
+          bar.querySelector('button').addEventListener('click', e => {
+            e.stopPropagation();
+            const el = iframe;
+            (el.requestFullscreen || el.webkitRequestFullscreen || function(){ window.open(url, '_blank'); }).call(el);
+          });
+          bar.querySelector('a').addEventListener('click', e => e.stopPropagation());
+          m.appendChild(bar);
         });
       });
     </script>
@@ -657,9 +714,13 @@
         <img src="logos/stallergenes-greer.png" alt="Stallergenes Greer">
         <img src="logos/sorbonne.svg" alt="Sorbonne University">
         <img src="logos/rec-ai.png" alt="REC.AI">
+        <img src="logos/cerise-sptf.png" alt="Cerise+SPTF">
+        <img style="max-height:68px" src="logos/service-sante-armees.png" alt="Service de santé des armées">
         <img src="logos/stallergenes-greer.png" alt="" aria-hidden="true">
         <img src="logos/sorbonne.svg" alt="" aria-hidden="true">
         <img src="logos/rec-ai.png" alt="" aria-hidden="true">
+        <img src="logos/cerise-sptf.png" alt="" aria-hidden="true">
+        <img style="max-height:68px" src="logos/service-sante-armees.png" alt="" aria-hidden="true">
       </div>
     </div>
   </div>

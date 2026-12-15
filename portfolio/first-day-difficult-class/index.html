@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Day in a Difficult Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#DAEBD1;--green-d:#9CC88A;--teal:#1F5D7A;--teal-d:#163F55;--orange:#F07F3C;--ink:#1E2B33;--ok:#2E9D5B;--ko:#D2493B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f1a20;font-family:'Open Sans',system-ui,sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+.player{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#000;container-type:inline-size}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s}
+.slide.on{opacity:1;visibility:visible}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{background:var(--orange);color:#fff;font-weight:700;font-size:1.5cqw;padding:.9cqw 2.2cqw;border-radius:2cqw;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.2);transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#e06a26}
+.btn:disabled{background:#b9c3c8;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--teal)}
+.btn:focus-visible,.hs:focus-visible,.opt:focus-within{outline:3px solid #ffd34d;outline-offset:3px}
+.nav{position:absolute;right:3cqw;bottom:3cqw;display:flex;gap:1cqw;z-index:5}
+.nav.left{right:auto;left:3cqw}
+/* top bar */
+.top{position:absolute;top:0;left:0;right:0;height:.5cqw;background:rgba(255,255,255,.25);z-index:20}
+.top i{display:block;height:100%;background:var(--orange);width:0;transition:width .5s}
+.cc{position:absolute;top:1.4cqw;right:1.4cqw;z-index:20;background:rgba(0,0,0,.45);color:#fff;font-size:1.1cqw;font-weight:700;padding:.4cqw .8cqw;border-radius:.5cqw}
+.cc.off{opacity:.5;text-decoration:line-through}
+.caption{position:absolute;left:50%;bottom:9cqw;transform:translateX(-50%);max-width:70%;background:rgba(0,0,0,.72);color:#fff;font-size:1.45cqw;line-height:1.4;padding:.6cqw 1.2cqw;border-radius:.5cqw;text-align:center;z-index:15;white-space:pre-line;pointer-events:none}
+.caption:empty,.caption.hide{display:none}
+.panel{background:#fff;border-radius:1.4cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.18);padding:2.4cqw 2.8cqw}
+h1{font-size:3.4cqw;font-weight:800;color:var(--teal-d);line-height:1.15}
+h2{font-size:2.3cqw;font-weight:800;color:var(--teal-d);margin-bottom:1.2cqw}
+p,li{font-size:1.5cqw;line-height:1.55}
+.kick{font-size:1.05cqw;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--orange);margin-bottom:.6cqw}
+/* s0 cover */
+#s0 .start{position:absolute;left:4.5cqw;bottom:6cqw}
+#s0 .tag{position:absolute;left:4.5cqw;top:4cqw;background:rgba(255,255,255,.9);color:var(--teal);font-weight:700;font-size:1.1cqw;padding:.5cqw 1cqw;border-radius:2cqw}
+/* s1 */
+#s1{background:var(--green)}
+#s1 .t{position:absolute;left:11cqw;top:8.6cqw;height:43.8cqw}
+#s1 .pl{mix-blend-mode:multiply;position:absolute;left:-2cqw;bottom:-2.5cqw;width:22cqw}
+#s1 .panel{position:absolute;left:36cqw;top:13cqw;width:54cqw}
+#s1 .panel p+p{margin-top:1cqw}
+.obj{margin-top:1.6cqw;padding:1.2cqw 1.4cqw;background:var(--green);border-left:.5cqw solid var(--orange);border-radius:.6cqw;font-weight:600}
+/* s2 */
+#s2 .face{position:absolute;left:23.9cqw;top:14.2cqw;width:14.1cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;border:.4cqw solid #fff;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.2)}
+#s2 .face img{width:130%;margin:-4% 0 0 -15%}
+#s2 .panel{position:absolute;left:42cqw;top:9cqw;width:50cqw;min-height:30cqw}
+#s2 ul{list-style:none}
+#s2 li{padding-left:2cqw;position:relative;margin-bottom:.9cqw}
+#s2 li:before{content:"";position:absolute;left:0;top:.75cqw;width:.8cqw;height:.8cqw;border-radius:50%;background:var(--orange)}
+.dots{display:flex;gap:.6cqw;margin-top:1.4cqw}
+.dots b{width:2.4cqw;height:.5cqw;border-radius:1cqw;background:#d5dde1}
+.dots b.on{background:var(--orange)}
+/* s3 */
+#s3 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#s3 .skip{position:absolute;right:3cqw;bottom:3cqw;z-index:6}
+#s3 .q{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s}
+#s3 .q.on{opacity:1;visibility:visible}
+#s3 .ctx{position:absolute;left:3.5cqw;top:6cqw;width:27cqw}
+#s3 .ctx p{font-size:1.35cqw}
+#s3 .qp{position:absolute;left:33.5cqw;top:6cqw;width:60cqw}
+#s3 .qp h2{font-size:1.9cqw}
+.hint{font-size:1.15cqw;color:#5d6d76;font-style:italic;margin:-.6cqw 0 1cqw}
+.opt{display:flex;gap:1.2cqw;align-items:center;padding:1cqw 1.2cqw;border:2px solid #e2e8eb;border-radius:.9cqw;margin-bottom:.8cqw;cursor:pointer;font-size:1.45cqw;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--green-d)}
+.opt input{position:absolute;opacity:0}
+.opt .box{flex:none;width:2.2cqw;height:2.2cqw;border-radius:.5cqw;border:2px solid var(--teal);display:grid;place-items:center;font-weight:800;color:var(--teal);font-size:1.1cqw}
+.opt input:checked+.box{background:var(--teal);color:#fff}
+.opt:has(input:checked){border-color:var(--teal);background:#eef6fa}
+.opt.good{border-color:var(--ok);background:#e9f7ef}
+.opt.bad{border-color:var(--ko);background:#fdeceb}
+#s3 .qp .row{display:flex;justify-content:flex-end;margin-top:1cqw}
+.fb{position:absolute;inset:0;background:rgba(15,30,38,.55);display:none;align-items:center;justify-content:center;z-index:10}
+.fb.on{display:flex}
+.fb .panel{width:62cqw;display:flex;gap:2.4cqw;align-items:center;animation:pop .35s ease}
+.fb img{height:24cqw;flex:none}
+.fb h2.ok{color:var(--ok)} .fb h2.ko{color:var(--ko)}
+.fb .row{display:flex;gap:1cqw;margin-top:1.6cqw}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+/* s4 */
+#s4 .ins{position:absolute;left:2.5cqw;top:2.8cqw;width:36cqw;padding:1.6cqw 2cqw}
+#s4 .ins p{font-size:1.3cqw}
+#s4 .count{margin-top:.8cqw;font-weight:700;color:var(--orange);font-size:1.25cqw}
+.hs{position:absolute;border-radius:1cqw;background:transparent;transition:background .2s}
+.hs:hover{background:rgba(255,255,255,.18)}
+.hs .pin{position:absolute;left:50%;top:50%;width:3cqw;height:3cqw;margin:-1.5cqw 0 0 -1.5cqw;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:1.6cqw;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(240,127,60,.7);animation:pulse 1.8s infinite}
+.hs.seen .pin{background:var(--ok);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 1.6cqw rgba(240,127,60,0)}100%{box-shadow:0 0 0 0 rgba(240,127,60,0)}}
+.pop{position:absolute;left:20.3cqw;top:21.3cqw;width:59.4cqw;display:none;z-index:8;animation:pop .3s ease}
+.pop.on{display:block}
+.pop .row{display:flex;justify-content:flex-end;margin-top:1.4cqw}
+.pop .ic{display:inline-block;padding:.3cqw .9cqw;border-radius:2cqw;font-size:1.05cqw;font-weight:700;margin-bottom:.8cqw}
+.ic.pos{background:#e9f7ef;color:var(--ok)} .ic.neg{background:#fdeceb;color:var(--ko)}
+/* s5 */
+#s5 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#s5 .done{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s}
+#s5 .done.on{opacity:1;visibility:visible}
+#s5 .panel{position:absolute;left:50%;top:9cqw;transform:translateX(-50%);text-align:center;width:52cqw}
+#s5 .panel p{margin:1cqw 0 1.6cqw}
+#s5 .row{display:flex;gap:1cqw;justify-content:center}
+.credit{position:absolute;left:1.4cqw;bottom:1cqw;font-size:.9cqw;color:rgba(255,255,255,.75);z-index:20;text-shadow:0 1px 2px #000}
+</style>
+</head>
+<body>
+<div class="player" id="player">
+  <div class="top"><i id="prog"></i></div>
+  <button class="cc" id="ccBtn" aria-pressed="true" title="Subtitles">CC</button>
+  <div class="caption" id="cap" aria-live="polite"></div>
+
+  <!-- 0 Cover -->
+  <section class="slide on" id="s0" aria-label="Cover">
+    <img class="bg" src="media/cover.webp" alt="A teacher stands in front of her class: First day in difficult class">
+    <span class="tag">Teacher Professional Development · Scenario</span>
+    <button class="btn start" data-go="1">Start the scenario ▸</button>
+  </section>
+
+  <!-- 1 Your first day -->
+  <section class="slide" id="s1" aria-label="Your first day">
+    <img class="t" src="media/teacher-point.webp" alt="">
+    <img class="pl" src="media/plant.webp" alt="">
+    <div class="panel">
+      <div class="kick">Introduction</div>
+      <h1>Your First Day</h1>
+      <p style="margin-top:1.4cqw">The first minutes of a class often determine the learning climate for the entire term.</p>
+      <p>In this interactive scenario, you will step into the role of a teacher meeting a new class for the very first time.</p>
+      <div class="obj">Your objective: establish a productive learning environment from the very beginning.</div>
+    </div>
+    <div class="nav"><button class="btn" data-go="2">Continue ▸</button></div>
+  </section>
+
+  <!-- 2 First minutes (3 layers) -->
+  <section class="slide" id="s2" aria-label="The power of the first minutes">
+    <img class="bg" src="media/hallway.webp" alt="School hallway">
+    <div class="face"><img src="media/teacher-face.webp" alt="The teacher"></div>
+    <div class="panel">
+      <div class="kick" id="s2k"></div>
+      <h2 id="s2h"></h2>
+      <ul id="s2l"></ul>
+      <div class="dots" id="s2d"><b></b><b></b><b></b></div>
+    </div>
+    <div class="nav left"><button class="btn ghost" id="s2prev">◂ Back</button></div>
+    <div class="nav"><button class="btn" id="s2next">Next ▸</button></div>
+  </section>
+
+  <!-- 3 Scenario -->
+  <section class="slide" id="s3" aria-label="Scenario">
+    <video id="v1" src="media/scenario.mp4" playsinline preload="auto"></video>
+    <button class="btn ghost skip" id="skip">Skip video ▸</button>
+    <div class="q" id="q">
+      <img class="bg" src="media/classroom-question.webp" alt="The class has not settled yet">
+      <div class="panel ctx"><div class="kick">The situation</div>
+        <p>You step into the classroom for the first time. Several students are still talking, while a few glance in your direction before returning to their conversations. The room has not settled yet.</p></div>
+      <form class="panel qp" id="qf">
+        <h2>As the class has not settled yet, what is your FIRST move?</h2>
+        <p class="hint">(More than one response is effective.)</p>
+        <div id="opts"></div>
+        <div class="row"><button class="btn" type="submit" id="submit" disabled>Submit</button></div>
+      </form>
+      <div class="fb" id="fb"><div class="panel">
+        <img id="fbImg" alt="">
+        <div><h2 id="fbH"></h2><p id="fbP"></p>
+          <div class="row" id="fbRow"></div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 4 Explore -->
+  <section class="slide" id="s4" aria-label="Explore the classroom">
+    <img class="bg" src="media/classroom-explore.webp" alt="Classroom with the teacher, desks, projection area and students">
+    <div class="panel ins"><div class="kick">Observe</div>
+      <p>Before moving forward, take a moment to observe the classroom. Click on each area to identify the elements that support an effective learning environment.</p>
+      <div class="count" id="count">0 / 5 areas explored</div></div>
+    <div id="hss"></div>
+    <div class="panel pop" id="pop" role="dialog" aria-modal="true">
+      <span class="ic" id="popI"></span><h2 id="popH"></h2><p id="popP"></p>
+      <div class="row"><button class="btn" id="popX">Got it</button></div>
+    </div>
+    <div class="nav"><button class="btn" id="s4next" data-go="5" disabled>Continue ▸</button></div>
+  </section>
+
+  <!-- 5 End -->
+  <section class="slide" id="s5" aria-label="End">
+    <video id="v2" src="media/ending.mp4" playsinline preload="auto"></video>
+    <div class="done" id="done">
+      <img class="bg" src="media/school.webp" alt="The school at the end of the day">
+      <div class="panel"><div class="kick">Well done</div>
+        <h1>Congratulations!<br>You've Completed the Training</h1>
+        <p>Thank you for your participation. You have reached the end of this training.</p>
+        <div class="row"><button class="btn" id="restart">↺ Restart</button></div></div>
+    </div>
+  </section>
+  <div class="credit">Design & development: Innovia Creative Learning</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const CAPS={
+ intro:[[0.07,3.42,"The first minutes of a class often determine the learning climate for the"],[3.57,8.37,"entire term.\nIn this interactive scenario, you will step into the role"],[8.52,12.94,"of a teacher meeting a new class for the very first time.\nYour objective:"],[13.09,17.3,"establish a productive learning environment from the very beginning."]],
+ scenario:[[0.79,3.13,"You step into the classroom for the first time."],[3.53,4.81,"Conversations continue,"],[4.95,7.81,"and only a handful of students briefly look your way."],[8.39,10.5,"The room has not settled yet."]],
+ explore:[[0.07,4.66,"Before moving forward, take a moment to observe the classroom. Click on each"],[4.81,8.9,"area to identify the elements that support an effective learning environment."]],
+ end:[[0.07,3.47,"Thank you for your participation!\nYou have reached the end of this training"],[3.62,4.9,"— well done!"]]
+};
+let ccOn=true,cur=0,media=null,capSet=null;
+const cap=$('#cap');
+function tick(){ if(!media||!capSet){cap.textContent='';return}
+  const t=media.currentTime,c=capSet.find(x=>t>=x[0]&&t<=x[1]); cap.textContent=c?c[2]:''; }
+setInterval(tick,120);
+$('#ccBtn').onclick=e=>{ccOn=!ccOn;cap.classList.toggle('hide',!ccOn);e.target.classList.toggle('off',!ccOn);e.target.setAttribute('aria-pressed',ccOn)};
+function play(el,key){ stop(); media=el; capSet=CAPS[key]; el.currentTime=0; el.play().catch(()=>{}); }
+function stop(){ if(media){media.pause()} media=null; capSet=null; cap.textContent=''; }
+const audio={intro:new Audio('media/intro.mp3'),explore:new Audio('media/explore.mp3'),end:new Audio('media/end.mp3')};
+
+function go(n){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
+  cur=n; $('#prog').style.width=(n/5*100)+'%'; stop();
+  if(n===1) play(audio.intro,'intro');
+  if(n===2) s2(0);
+  if(n===3) startScenario();
+  if(n===4) play(audio.explore,'explore');
+  if(n===5) startEnd();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+
+/* slide 2 : three layers */
+const L=[
+ {k:"Step 1 of 3",h:"The Power of the First Minutes",l:["The way a class begins often shapes student expectations and behavior.","Students quickly form perceptions about clarity, confidence, and consistency.","A calm and intentional start helps create a foundation for effective learning."]},
+ {k:"Step 2 of 3",h:"Your Presence Speaks First",l:["Before you say anything, students observe your posture, your gaze, and your ability to take your place in the room.","Non-verbal communication can signal structure, reassurance, and professionalism.","Often, how you stand is as important as what you say."]},
+ {k:"Step 3 of 3",h:"Creating the Learning Climate",l:["Establishing clear expectations from the start helps prevent misunderstandings and limits disruptions.","A structured environment does not require rigidity — it relies on consistency and purposeful actions.","Small decisions made early can have lasting effects on classroom dynamics."]}];
+let li=0;
+function s2(i){li=i;const d=L[i];$('#s2k').textContent=d.k;$('#s2h').textContent=d.h;
+  $('#s2l').innerHTML=d.l.map(x=>`<li>${x}</li>`).join('');
+  document.querySelectorAll('#s2d b').forEach((b,j)=>b.classList.toggle('on',j<=i));
+  $('#s2prev').textContent=i?'◂ Back':'◂ Introduction';
+  $('#s2next').textContent=i<2?'Next ▸':'Enter the classroom ▸';}
+$('#s2next').onclick=()=>li<2?s2(li+1):go(3);
+$('#s2prev').onclick=()=>li?s2(li-1):go(1);
+
+/* slide 3 : video + multiple response question */
+const OPTS=[["Stand quietly at the front of the room, making eye contact until students begin to settle.",1],
+ ["Greet the class confidently and clearly signal that the lesson is beginning.",1],
+ ["Address the class in a calm but not low and not yelling, clear voice.",1],
+ ["Raise your voice sharply to silence the class at once.",0]];
+$('#opts').innerHTML=OPTS.map((o,i)=>`<label class="opt" data-i="${i}"><input type="checkbox" value="${i}"><span class="box">${'ABCD'[i]}</span><span>${o[0]}</span></label>`).join('');
+const boxes=[...document.querySelectorAll('#opts input')];
+boxes.forEach(b=>b.onchange=()=>{$('#submit').disabled=!boxes.some(x=>x.checked)});
+const v1=$('#v1');
+function showQ(){ stop(); $('#q').classList.add('on'); $('#skip').style.display='none'; }
+function startScenario(){ $('#q').classList.remove('on'); $('#skip').style.display=''; resetQ(); play(v1,'scenario'); }
+v1.onended=showQ; $('#skip').onclick=showQ;
+function resetQ(){boxes.forEach(b=>{b.checked=false;b.disabled=false});document.querySelectorAll('.opt').forEach(o=>o.classList.remove('good','bad'));$('#submit').disabled=true;$('#fb').classList.remove('on')}
+$('#qf').onsubmit=e=>{e.preventDefault();
+  const ok=boxes.every((b,i)=>b.checked===!!OPTS[i][1]);
+  $('#fbImg').src=ok?'media/teacher-happy.webp':'media/teacher-sad.webp';
+  $('#fbH').textContent=ok?"That's right!":"Not quite…";$('#fbH').className=ok?'ok':'ko';
+  $('#fbP').textContent=ok?"This approach helps establish your presence and sets a clear tone for the learning environment without escalating tension. Early decisions like this support long-term classroom stability."
+   :"The correct responses are A, B, and C. Raising your voice may create immediate silence, but it can also generate resistance and weaken your authority over time. A controlled presence is often more effective.";
+  $('#fbRow').innerHTML=(ok?'':'<button class="btn ghost" id="retry">↺ Try again</button>')+'<button class="btn" id="cont">Continue ▸</button>';
+  $('#fb').classList.add('on');
+  $('#cont').onclick=()=>go(4);
+  if(!ok){ document.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(OPTS[i][1]?'good':'bad')); $('#retry').onclick=resetQ; }
+};
+
+/* slide 4 : hotspots (coordinates from the original 1920x1080 slide) */
+const HS=[
+ {r:[836,780,1218,1030],h:"Teacher position",t:"Standing where all students can see you establishes presence immediately.",p:1},
+ {r:[1396,312,1687,587],h:"Projection area",t:"The board signals the start of learning and naturally draws students’ attention.",p:1},
+ {r:[430,632,618,908],h:"Student seating area",t:"Scanning the room and making eye contact helps students self-regulate.",p:1},
+ {r:[1415,690,1839,918],h:"Teacher desk",t:"Staying behind the desk at the start can reduce your classroom presence.",p:0},
+ {r:[251,665,357,822],h:"Raised hand",t:"Acknowledge students who raise their hands early. This reinforces positive participation and sets expectations for respectful communication.",p:1}];
+const seen=new Set();
+$('#hss').innerHTML=HS.map((h,i)=>{const [l,t,r,b]=h.r;return `<button class="hs" data-i="${i}" aria-label="${h.h}" style="left:${l/19.2}%;top:${t/10.8}%;width:${(r-l)/19.2}%;height:${(b-t)/10.8}%"><span class="pin">${i+1}</span></button>`}).join('');
+document.querySelectorAll('.hs').forEach(b=>b.onclick=()=>{const h=HS[b.dataset.i];stop();
+  $('#popI').textContent=h.p?'✓ Supports learning':'⚠ Watch out';$('#popI').className='ic '+(h.p?'pos':'neg');
+  $('#popH').textContent=h.h;$('#popP').textContent=h.t;$('#pop').classList.add('on');$('#popX').focus();
+  seen.add(b.dataset.i);b.classList.add('seen');$('#count').textContent=`${seen.size} / 5 areas explored`;
+  if(seen.size===5)$('#s4next').disabled=false;});
+$('#popX').onclick=()=>$('#pop').classList.remove('on');
+
+/* slide 5 */
+const v2=$('#v2');
+function startEnd(){ $('#done').classList.remove('on'); play(v2,null); }
+v2.onended=()=>{ $('#done').classList.add('on'); play(audio.end,'end'); };
+$('#restart').onclick=()=>{seen.clear();document.querySelectorAll('.hs').forEach(b=>b.classList.remove('seen'));$('#count').textContent='0 / 5 areas explored';$('#s4next').disabled=true;go(0)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pop').classList.remove('on')});
+</script>
+</body>
+</html>
