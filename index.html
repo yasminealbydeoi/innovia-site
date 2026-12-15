@@ -369,6 +369,11 @@
     border-top: 1px solid var(--border-dark);
   }
   footer.site-footer .logo-footer { display: inline-flex; margin-bottom: 14px; justify-content: center; }
+
+  .media-actions{position:absolute;top:10px;right:10px;display:none;gap:8px;z-index:3}
+  .project-media.is-playing .media-actions{display:flex}
+  .media-actions button,.media-actions a{font:600 .75rem Raleway,sans-serif;padding:7px 12px;border-radius:999px;border:0;cursor:pointer;background:rgba(27,27,39,.78);color:#fff;backdrop-filter:blur(6px)}
+  .media-actions button:hover,.media-actions a:hover{background:var(--accent)}
 </style>
 </head>
 <body>
@@ -666,6 +671,16 @@
           iframe.setAttribute('allowfullscreen', '');
           m.appendChild(iframe);
           m.classList.add('is-playing');
+          const bar = document.createElement('div');
+          bar.className = 'media-actions';
+          bar.innerHTML = '<button type="button">⛶ Plein écran</button><a href="' + url + '" target="_blank" rel="noopener">↗ Nouvel onglet</a>';
+          bar.querySelector('button').addEventListener('click', e => {
+            e.stopPropagation();
+            const el = iframe;
+            (el.requestFullscreen || el.webkitRequestFullscreen || function(){ window.open(url, '_blank'); }).call(el);
+          });
+          bar.querySelector('a').addEventListener('click', e => e.stopPropagation());
+          m.appendChild(bar);
         });
       });
     </script>
