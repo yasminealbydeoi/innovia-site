@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Hazards — Warehouse Safety 360°</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#1B1B27;--accent:#8b7cff;--gold:#c4a77d;--ok:#1FA971;--ko:#E0524A;--y:#F5B700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#111;font-family:Roboto,system-ui,sans-serif;color:var(--dark)}
+#view{position:fixed;inset:0;cursor:grab;touch-action:none}
+#view.drag{cursor:grabbing}
+h1,h2,h3,.btn,.kick{font-family:Raleway,sans-serif}
+.btn{background:var(--dark);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#33334a}
+.btn.alt{background:#fff;color:var(--dark);border:1px solid #d9d9e3}
+button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+/* HUD */
+.hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:5}
+.chip{pointer-events:auto;background:rgba(27,27,39,.82);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:9px 16px;font:600 14px Raleway,sans-serif;display:flex;align-items:center;gap:10px}
+.chip b{color:var(--y)}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--ok)}
+.tools{display:flex;gap:8px;pointer-events:auto}
+.tools button{background:rgba(27,27,39,.82);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px Raleway,sans-serif;cursor:pointer}
+.tools button:hover{background:var(--accent)}
+.hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(27,27,39,.82);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;z-index:5;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+/* overlays */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(17,17,27,.55);z-index:10;padding:20px}
+.ov.on{display:flex}
+.card{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:30px 32px;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.card h2{font-size:26px;line-height:1.15;margin-bottom:12px}
+.card p{font-size:15.5px;line-height:1.6;color:#3c3c48}
+.card .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.how{list-style:none;margin:16px 0 0;display:grid;gap:8px}
+.how li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:#3c3c48}
+.how li span{flex:none;width:28px;height:28px;border-radius:8px;background:#f1effe;color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:Raleway}
+.fb .tag{display:inline-block;font:700 12px Raleway;padding:4px 10px;border-radius:999px;background:#fdecea;color:var(--ko);margin-bottom:10px}
+.fb .sec{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f4fbf7;border-left:4px solid var(--ok)}
+.fb .sec b{display:block;font:700 13px Raleway;color:var(--ok);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.fb .risk{background:#fff6f5;border-left-color:var(--ko)}.fb .risk b{color:var(--ko)}
+.list{display:grid;gap:6px;margin-top:14px;max-height:46vh;overflow:auto}
+.list div{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 10px;border-radius:8px;background:#f6f6fa}
+.list div i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-size:12px;background:#b9b9c8}
+.list div.ok i{background:var(--ok)}
+.big{font:800 54px Raleway;line-height:1;color:var(--dark)}
+.big small{font-size:22px;color:#8a8a98}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#fff;color:var(--dark);border-radius:999px;padding:9px 18px;font:600 14px Raleway;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:6;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.credit{position:fixed;right:12px;bottom:8px;font-size:11px;color:rgba(255,255,255,.7);z-index:5;pointer-events:none;text-shadow:0 1px 2px #000}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view" aria-label="360 degree warehouse. Drag to look around, click a hazard."></div>
+
+<div class="hud">
+  <div class="chip">Hazards found <b id="cnt">0 / 7</b><span class="dots" id="dots"></span></div>
+  <div class="tools"><button id="hintBtn">💡 Hint</button><button id="listBtn">☰ List</button><button id="fsBtn">⛶</button></div>
+</div>
+<div class="hint" id="drag">Drag to look around · Click anything that looks unsafe</div>
+<div class="toast" id="toast"></div>
+
+<div class="ov on" id="intro"><div class="card">
+  <div class="kick">Workplace health &amp; safety · 360° scenario</div>
+  <h2>Spot the hazards in the warehouse</h2>
+  <p>It's your first walk-through as the new shift supervisor. Before the team arrives, look around the warehouse and find the <b>7 hazards</b> that could injure someone.</p>
+  <ul class="how">
+    <li><span>1</span>Drag (or swipe) to look around 360°.</li>
+    <li><span>2</span>Click anything that looks unsafe.</li>
+    <li><span>3</span>Read why it matters and how to control the risk.</li>
+  </ul>
+  <div class="row"><button class="btn" id="start">Start the walk-through ▸</button></div>
+</div></div>
+
+<div class="ov" id="fb"><div class="card fb">
+  <span class="tag" id="fbTag"></span>
+  <h2 id="fbH"></h2>
+  <div class="sec risk"><b>Why it matters</b><p id="fbR"></p></div>
+  <div class="sec"><b>Control measure</b><p id="fbC"></p></div>
+  <div class="row"><button class="btn" id="fbX">Keep looking ▸</button></div>
+</div></div>
+
+<div class="ov" id="lst"><div class="card">
+  <div class="kick">Your inspection checklist</div><h2>Hazards found so far</h2>
+  <div class="list" id="list"></div>
+  <div class="row"><button class="btn" id="lstX">Back to the warehouse</button></div>
+</div></div>
+
+<div class="ov" id="end"><div class="card">
+  <div class="kick">Inspection complete</div>
+  <div class="big" id="score">7<small> / 7</small></div>
+  <h2 style="margin-top:12px" id="endH">Great eye for risk!</h2>
+  <p id="endP"></p>
+  <div class="list" id="endList"></div>
+  <div class="row"><button class="btn" id="again">↺ Try again</button><button class="btn alt" id="explore">Keep exploring</button></div>
+</div></div>
+<div class="credit">Design &amp; development: Innovia Creative Learning</div>
+
+<script src="three.min.js"></script>
+<script>
+{
+/* ---------- the 7 hazards: x range on the 4096px panorama, y range on 1024 ---------- */
+const H=[
+ {id:'dock',x:[40,520],y:[300,880],t:'Unprotected loading dock edge',cat:'Falls from height',
+  r:'The dock door is open with no barrier or dock leveller. A worker or a forklift could fall more than a metre onto the yard.',
+  c:'Keep dock doors closed when no truck is docked, or fit a removable barrier and use wheel chocks and dock locks during loading.'},
+ {id:'ext',x:[600,1000],y:[380,860],t:'Fire extinguisher blocked',cat:'Fire safety',
+  r:'In a fire, every second counts. A pallet in front of the extinguisher means nobody can reach it quickly.',
+  c:'Keep at least 1 metre clear around firefighting equipment, mark the floor zone and check it during every inspection.'},
+ {id:'exit',x:[1060,1500],y:[300,880],t:'Emergency exit obstructed',cat:'Emergency evacuation',
+  r:'Boxes stacked in front of the exit could trap people during an evacuation. Exits must be usable instantly, from the inside.',
+  c:'Never store anything in front of exits or along escape routes. Mark keep-clear zones and include exits in daily checks.'},
+ {id:'stack',x:[1700,2420],y:[150,430],t:'Unstable load on the top shelf',cat:'Falling objects',
+  r:'Boxes are stacked above the beam and leaning over the edge. They could fall on anyone walking in the aisle.',
+  c:'Respect the rack load and height limits, stack evenly and never overhang. Report damaged racking and secure loads.'},
+ {id:'fork',x:[2600,3060],y:[480,880],t:'Forklift parked with raised forks',cat:'Vehicle safety',
+  r:'The forklift is left in the pedestrian walkway with forks raised. Forks can drop, and people can walk into them.',
+  c:'Park only in designated areas, forks fully lowered and tilted forward, engine off and key removed.'},
+ {id:'cable',x:[3100,3600],y:[700,960],t:'Damaged cable across the walkway',cat:'Trips & electrical',
+  r:'A frayed extension cable runs across the floor: a trip hazard and a risk of electric shock or fire.',
+  c:'Remove damaged cables from service immediately. Route cables away from walkways or use cable covers.'},
+ {id:'spill',x:[3620,4080],y:[620,960],t:'Leaking drum and oil spill',cat:'Slips & hazardous substances',
+  r:'Oil is leaking onto the floor. Slips are one of the most common causes of workplace injury.',
+  c:'Stop the leak, clean up with a spill kit, put up a wet-floor sign, and store drums on spill-retention pallets.'}];
+const found=new Set();
+
+/* ---------- draw the flat-style panorama ---------- */
+const W=4096,HH=1024,cv=document.createElement('canvas');cv.width=W;cv.height=HH;const g=cv.getContext('2d');
+const C={wall:'#e9ecf2',wall2:'#dfe3eb',floor:'#c9ccd3',floor2:'#bfc3cb',line:'#F5B700',dark:'#2b2f3a',steel:'#4b6cb7',orange:'#f08a3c',box:'#d8a66b',box2:'#c7925a',green:'#1FA971',red:'#E0524A'};
+function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function boxAt(x,y,w,h,tilt){g.save();g.translate(x+w/2,y+h);g.rotate(tilt||0);R(-w/2,-h,w,h,C.box);R(-w/2,-h,w,h*0.18,C.box2);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-w*0.08,-h,w*0.16,h);g.restore()}
+function draw(){
+ R(0,0,W,HH,C.wall);R(0,0,W,90,'#d6dae3');            // ceiling band
+ for(let x=120;x<W;x+=512){R(x,60,240,14,'#fff');R(x+20,74,200,8,'#f7f2c9')} // lights
+ R(0,560,W,HH-560,C.floor);for(let x=0;x<W;x+=128)R(x,560,2,HH-560,C.floor2); // floor
+ R(0,548,W,14,C.dark);                                  // skirting
+ R(0,700,W,16,C.line);R(0,900,W,16,C.line);             // walkway lines
+ g.fillStyle='rgba(0,0,0,.35)';g.font='700 26px Raleway, sans-serif';
+ for(let x=180;x<W;x+=900){g.fillText('PEDESTRIAN WALKWAY',x,815)}
+ /* 1 dock */
+ R(60,150,440,400,'#9bb7e0');R(60,150,440,60,'#7d8796');for(let y=150;y<210;y+=12)R(60,y,440,2,'#6a7381');
+ R(60,210,440,340,'#cfe3f7');R(60,420,440,130,'#8fbf7a');R(140,300,120,120,'#fff');R(300,330,160,90,'#e4e9f1'); // yard outside
+ R(60,550,440,30,'#3b3f4a');for(let x=60;x<500;x+=40){g.fillStyle=C.line;g.beginPath();g.moveTo(x,550);g.lineTo(x+20,550);g.lineTo(x+10,580);g.lineTo(x-10,580);g.fill()}
+ R(40,140,20,420,C.dark);R(500,140,20,420,C.dark);
+ /* 2 extinguisher */
+ R(780,300,56,22,C.red);g.fillStyle='#fff';g.font='700 15px Raleway';g.fillText('FIRE',787,317);
+ R(784,340,48,120,C.red);R(794,320,28,24,'#333');R(770,470,76,8,'#888');
+ R(640,520,320,40,'#a7794a');R(650,480,300,40,'#a7794a');boxAt(670,380,120,100,0);boxAt(800,360,130,120,0);boxAt(720,260,110,100,0.04);
+ R(640,560,320,8,'#8a6239');
+ /* 3 emergency exit */
+ R(1150,230,260,330,'#4c8a5b');R(1165,245,230,315,'#5aa06c');R(1370,390,18,40,'#ddd');
+ R(1200,170,160,46,C.green);g.fillStyle='#fff';g.font='800 24px Raleway';g.fillText('EXIT',1238,202);
+ g.beginPath();g.moveTo(1330,193);g.lineTo(1350,193);g.lineTo(1340,180);g.fill();
+ boxAt(1100,440,150,120,0);boxAt(1240,420,140,140,0);boxAt(1370,460,110,100,0);boxAt(1160,330,130,110,-0.03);boxAt(1290,320,120,100,0.05);
+ /* 4 racking */
+ for(const bx of [1600,2080]){R(bx,170,24,390,C.steel);R(bx+440,170,24,390,C.steel);
+  for(const yy of [300,430,555]){R(bx,yy,464,14,C.orange)}}
+ for(const bx of [1600,2080]){for(let i=0;i<4;i++){boxAt(bx+34+i*104,210,90,90,0);boxAt(bx+34+i*104,340,90,90,0)}for(let i=0;i<4;i++)boxAt(bx+34+i*104,465,90,90,0)}
+ // over-stacked top
+ boxAt(1700,120,110,90,0.05);boxAt(1715,40,100,80,0.12);boxAt(1820,110,120,100,-0.06);boxAt(2150,130,100,80,0);boxAt(2260,115,110,95,0.09);boxAt(2290,35,90,80,0.22);
+ /* 5 forklift */
+ const fx=2650;R(fx,520,240,120,C.line);R(fx+30,420,150,100,'#e0a800');R(fx+40,430,120,70,'#cfe3f7');R(fx+10,400,200,20,C.dark);
+ R(fx+250,250,18,390,C.dark);R(fx+280,250,18,390,C.dark);R(fx+240,330,170,16,'#555');R(fx+240,356,170,10,'#666');
+ g.fillStyle='#222';for(const wx of [fx+50,fx+200]){g.beginPath();g.arc(wx,650,44,0,7);g.fill();g.fillStyle='#777';g.beginPath();g.arc(wx,650,16,0,7);g.fill();g.fillStyle='#222'}
+ /* 6 bench + cable */
+ R(3180,430,360,24,'#7a5a3a');R(3200,454,20,110,'#555');R(3500,454,20,110,'#555');R(3250,380,80,50,'#4b6cb7');R(3360,395,120,35,'#888');
+ R(3140,470,26,40,'#fff');R(3146,478,6,10,'#333');R(3156,478,6,10,'#333');
+ g.strokeStyle='#222';g.lineWidth=9;g.beginPath();g.moveTo(3153,510);g.bezierCurveTo(3150,700,3260,760,3330,790);g.bezierCurveTo(3420,830,3480,880,3560,860);g.stroke();
+ g.strokeStyle=C.line;g.lineWidth=4;g.beginPath();g.moveTo(3320,786);g.lineTo(3340,770);g.moveTo(3330,790);g.lineTo(3352,800);g.stroke();
+ g.fillStyle=C.orange;g.beginPath();g.moveTo(3325,770);g.lineTo(3345,760);g.lineTo(3335,782);g.fill();
+ /* 7 drum + spill */
+ R(3760,380,130,180,'#2f6f8f');R(3760,410,130,12,'#245a75');R(3760,500,130,12,'#245a75');R(3790,365,70,18,'#245a75');
+ g.fillStyle='#2a2a2a';g.beginPath();g.ellipse(3880,690,170,52,0,0,7);g.fill();g.beginPath();g.ellipse(3800,600,40,40,0,0,7);g.fill();R(3820,555,14,60,'#2a2a2a');
+ g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(3840,680,60,12,-0.2,0,7);g.fill();
+ /* safe decor */
+ R(3940,250,100,140,'#fff');R(3950,262,80,10,C.green);g.fillStyle='#333';g.font='600 13px Roboto';g.fillText('SAFETY',3960,300);g.fillText('BOARD',3962,318);
+ /* found markers */
+ for(const h of H){if(!found.has(h.id))continue;const cx=(h.x[0]+h.x[1])/2,cy=(h.y[0]+h.y[1])/2;
+  g.lineWidth=10;g.strokeStyle=C.green;g.beginPath();g.ellipse(cx,cy,(h.x[1]-h.x[0])/2,(h.y[1]-h.y[0])/2,0,0,7);g.stroke();
+  g.fillStyle=C.green;g.beginPath();g.arc(cx,h.y[0]+10,30,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.moveTo(cx-14,h.y[0]+10);g.lineTo(cx-3,h.y[0]+22);g.lineTo(cx+16,h.y[0]-4);g.stroke()}
+}
+draw();
+
+/* ---------- 360 viewer ---------- */
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,0.1,100);
+const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;if(THREE.sRGBEncoding)tex.encoding=THREE.sRGBEncoding;
+const radius=10,height=2*Math.PI*radius*HH/W;
+const geo=new THREE.CylinderGeometry(radius,radius,height,96,1,true);geo.scale(-1,1,1);
+const cyl=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(cyl);
+const capT=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:0xd6dae3}));capT.rotation.x=Math.PI/2;capT.position.y=height/2;scene.add(capT);
+const capB=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:0xbfc3cb}));capB.rotation.x=-Math.PI/2;capB.position.y=-height/2;scene.add(capB);
+renderer.outputEncoding=THREE.sRGBEncoding;
+let lon=Math.PI*0.08,lat=-0.05,tLon=lon,tLat=lat;
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?90:78;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const maxLat=0.42;
+function loop(){lon+=(tLon-lon)*0.15;lat+=(tLat-lat)*0.15;
+ cam.lookAt(new THREE.Vector3(Math.sin(lon)*Math.cos(lat),Math.sin(lat),-Math.cos(lon)*Math.cos(lat)));renderer.render(scene,cam);requestAnimationFrame(loop)}
+loop();
+let down=null,moved=0;
+view.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lon:tLon,lat:tLat};moved=0;view.classList.add('drag');view.setPointerCapture(e.pointerId)});
+view.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.max(moved,Math.hypot(dx,dy));
+ const k=cam.fov/innerHeight*Math.PI/180;tLon=down.lon-dx*k;tLat=Math.max(-maxLat,Math.min(maxLat,down.lat+dy*k));if(moved>8)hideDrag()});
+view.addEventListener('pointerup',e=>{view.classList.remove('drag');if(down&&moved<8)pick(e.clientX,e.clientY);down=null});
+addEventListener('keydown',e=>{if(document.querySelector('.ov.on'))return;if(e.key==='ArrowLeft')tLon-=0.25;if(e.key==='ArrowRight')tLon+=0.25;if(e.key==='ArrowUp')tLat=Math.min(maxLat,tLat+0.1);if(e.key==='ArrowDown')tLat=Math.max(-maxLat,tLat-0.1)});
+const ray=new THREE.Raycaster();
+function pick(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},cam);const hit=ray.intersectObject(cyl)[0];if(!hit||!hit.uv)return;
+ const px=hit.uv.x*W,py=(1-hit.uv.y)*HH;const h=H.find(h=>px>=h.x[0]&&px<=h.x[1]&&py>=h.y[0]&&py<=h.y[1]);
+ if(!h){toast('Looks fine here. Keep looking!');return}
+ if(found.has(h.id)){toast('Already spotted: '+h.t);return}
+ found.add(h.id);draw();tex.needsUpdate=true;hud();showFb(h)}
+/* direction of a hazard for hints: u -> lon */
+function lonOf(h){const u=((h.x[0]+h.x[1])/2)/W;return u*2*Math.PI-Math.PI/2} // CylinderGeometry: u=0 at -z after scale flip
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+$('#dots').innerHTML=H.map(()=>'<i></i>').join('');
+function hud(){$('#cnt').textContent=found.size+' / 7';[...document.querySelectorAll('#dots i')].forEach((d,i)=>d.classList.toggle('on',i<found.size))}
+function open(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))}
+function close(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
+function showFb(h){$('#fbTag').textContent='Hazard '+found.size+' of 7 · '+h.cat;$('#fbH').textContent=h.t;$('#fbR').textContent=h.r;$('#fbC').textContent=h.c;
+ $('#fbX').textContent=found.size===7?'See my results ▸':'Keep looking ▸';open('fb');$('#fbX').focus()}
+$('#fbX').onclick=()=>{found.size===7?showEnd():close()};
+function listHtml(){return H.map(h=>found.has(h.id)?`<div class="ok"><i>✓</i><span><b>${h.t}</b> · ${h.cat}</span></div>`:`<div><i>?</i><span>Not found yet · ${h.cat}</span></div>`).join('')}
+$('#listBtn').onclick=()=>{$('#list').innerHTML=listHtml();open('lst')};$('#lstX').onclick=close;
+function showEnd(){$('#score').innerHTML=found.size+'<small> / 7</small>';
+ $('#endH').textContent=found.size===7?'Great eye for risk!':'Good start';
+ $('#endP').textContent='Each of these hazards is a common cause of workplace injury. Use this checklist on your next real walk-through.';
+ $('#endList').innerHTML=H.map(h=>`<div class="ok"><i>✓</i><span><b>${h.t}</b> · ${h.c}</span></div>`).join('');open('end')}
+$('#again').onclick=()=>{found.clear();draw();tex.needsUpdate=true;hud();close()};$('#explore').onclick=close;
+$('#start').onclick=()=>{close();setTimeout(hideDrag,6000)};
+function hideDrag(){$('#drag').style.opacity=0}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+$('#hintBtn').onclick=()=>{const h=H.find(h=>!found.has(h.id));if(!h){toast('All hazards found!');return}
+ // rotate view towards it via raycast-free estimate: sample lon that maps to the hazard
+ let best=0,bd=1e9;for(let a=0;a<Math.PI*2;a+=0.02){ray.setFromCamera({x:0,y:0},cam);const dir=new THREE.Vector3(Math.sin(a),0,-Math.cos(a));ray.set(new THREE.Vector3(),dir);const hit=ray.intersectObject(cyl)[0];if(!hit)continue;const px=hit.uv.x*W;const d=Math.abs(px-(h.x[0]+h.x[1])/2);if(d<bd){bd=d;best=a}}
+ const cur=((tLon%(2*Math.PI))+2*Math.PI)%(2*Math.PI);let diff=best-cur;if(diff>Math.PI)diff-=2*Math.PI;if(diff<-Math.PI)diff+=2*Math.PI;tLon+=diff;tLat=-0.05;toast('Look around here: '+h.cat.toLowerCase())};
+$('#fsBtn').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)};
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+hud();
+}
+</script>
+</body>
+</html>
