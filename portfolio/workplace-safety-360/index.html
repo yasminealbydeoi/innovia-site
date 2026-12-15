@@ -193,7 +193,7 @@ const radius=10,height=2*Math.PI*radius*HH/W;
 const geo=new THREE.CylinderGeometry(radius,radius,height,96,1,true);geo.scale(-1,1,1);
 const cyl=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(cyl);
 const capT=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:0xd6dae3}));capT.rotation.x=Math.PI/2;capT.position.y=height/2;scene.add(capT);
-const capB=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:0xbfc3cb}));capB.rotation.x=-Math.PI/2;capB.position.y=-height/2;scene.add(capB);
+const capB=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color:0xc9ccd3}));capB.rotation.x=-Math.PI/2;capB.position.y=-height/2;scene.add(capB);
 renderer.outputEncoding=THREE.sRGBEncoding;
 let lon=Math.PI*0.08,lat=-0.05,tLon=lon,tLat=lat;
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?90:78;cam.updateProjectionMatrix()}
